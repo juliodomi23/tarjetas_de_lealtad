@@ -5,117 +5,322 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aurum · Tarjetas de lealtad digitales</title>
 <meta name="description" content="Tarjetas de lealtad digitales en Apple Wallet y Google Wallet. Solas o conectadas a AmbarCRM.">
+<meta name="theme-color" content="#16030a">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/panel.css">
 <style>
+  @font-face { font-family:Inter; font-weight:400; font-display:swap; src:url(fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family:Inter; font-weight:500; font-display:swap; src:url(fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family:Inter; font-weight:600; font-display:swap; src:url(fonts/inter-600.woff2) format("woff2"); }
+  @font-face { font-family:Inter; font-weight:700; font-display:swap; src:url(fonts/inter-700.woff2) format("woff2"); }
+
+  :root {
+    --noche:#16030a; --vino:#2a0713; --rojo:#d90841; --ambar:#ffb547;
+    --texto:#fff4f6; --suave:#d3abb5; --linea:rgb(255 255 255 / .12);
+    --estrella:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.600z'/%3E%3C/svg%3E");
+    --salida:cubic-bezier(.16,1,.3,1);
+  }
+  * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { font-size:16px; }
-  .ancho { max-width:1040px; margin:0 auto; padding:0 24px; }
-  .barra { background:var(--primary); color:#fff; }
-  .barra .ancho { display:flex; align-items:center; gap:24px; min-height:64px; }
-  .barra b { font-size:18px; margin-right:auto; }
-  .barra a { color:#fff; text-decoration:none; font-weight:500; font-size:14px; }
-  .barra :focus-visible { outline-color:#fff; }
-  .hero { display:grid; grid-template-columns:1.15fr .85fr; gap:48px; align-items:center; padding-top:72px; padding-bottom:80px; }
-  .hero h1 { font-size:clamp(34px, 5.2vw, 56px); letter-spacing:-.03em; line-height:1.08; }
-  .hero p { color:var(--soft); font-size:18px; max-width:46ch; margin:20px 0 28px; }
-  .btn.grande { min-height:48px; padding:12px 22px; font-size:15px; }
-  .muestra { background:var(--primary); color:#fff; border-radius:24px; box-shadow:var(--pop); padding:28px; max-width:340px; width:100%; justify-self:center; }
-  .muestra strong { display:block; font-size:19px; }
-  .muestra .puntos { display:grid; grid-template-columns:repeat(5,1fr); gap:11px; margin:24px 0; }
-  .muestra .puntos span { aspect-ratio:1; border-radius:50%; border:2px dashed hsl(0 0% 100% / .6); }
-  .muestra .puntos span.on { background:#fff; border:2px solid #fff; }
-  .muestra small { font-size:14px; }
-  section.bloque { padding:72px 0; border-top:1px solid var(--line); scroll-margin-top:12px; }
-  .bloque h2 { font-size:clamp(26px, 3.4vw, 34px); margin:0 0 32px; }
-  .pasos { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin:0; padding-left:20px; }
-  .pasos li::marker { color:var(--primary); font-weight:700; }
-  .pasos h3 { margin:0 0 6px; font-size:17px; }
-  .pasos p { margin:0; color:var(--soft); }
-  .planes { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:stretch; }
-  .plan { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px; display:flex; flex-direction:column; }
-  .plan.crm { border:2px solid var(--primary); }
-  .plan h3 { margin:0; font-size:20px; }
-  .precio { font-size:36px; font-weight:700; margin:14px 0 2px; letter-spacing:-.02em; }
-  .precio small { font-size:15px; font-weight:400; color:var(--soft); }
-  .plan ul { margin:18px 0 26px; padding-left:18px; display:flex; flex-direction:column; gap:8px; }
+  body { margin:0; background:var(--noche); color:var(--texto); font:16px/1.6 Inter,system-ui,sans-serif; overflow-x:clip; }
+  h1,h2,h3 { line-height:1.08; letter-spacing:-.03em; margin:0; text-wrap:balance; }
+  h2 { font-size:clamp(32px,5vw,60px); }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--ambar); outline-offset:3px; }
+  ::selection { background:var(--ambar); color:var(--noche); }
+  .ancho { width:min(1180px,100% - 40px); margin-inline:auto; }
+
+  header { position:fixed; inset:0 0 auto; z-index:20; transition:background .3s, border-color .3s; border-bottom:1px solid transparent; }
+  header.bajado { background:rgb(22 3 10 / .82); backdrop-filter:blur(14px); border-color:var(--linea); }
+  header nav { display:flex; align-items:center; gap:28px; min-height:68px; }
+  header a { text-decoration:none; font-size:14px; font-weight:500; }
+  .marca { display:flex; align-items:center; gap:10px; margin-right:auto; font-size:18px; font-weight:700; }
+  .marca img { width:28px; height:28px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 26px; border-radius:999px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid var(--linea); transition:transform .25s var(--salida), box-shadow .25s, background .25s; }
+  .btn:hover { transform:translateY(-2px); background:rgb(255 255 255 / .08); }
+  .btn.primario { background:var(--rojo); border-color:var(--rojo); color:#fff; box-shadow:0 12px 40px -8px rgb(217 8 65 / .75); }
+  .btn.primario:hover { background:#f01250; box-shadow:0 18px 50px -8px rgb(217 8 65 / .9); }
+
+  /* Portada */
+  .portada { position:relative; min-height:100svh; display:flex; align-items:center; padding:96px 0 56px; isolation:isolate; }
+  .portada::before { content:""; position:absolute; inset:0; z-index:-2;
+    background:radial-gradient(60% 65% at 76% 48%, rgb(217 8 65 / .55), transparent 70%), radial-gradient(40% 40% at 8% 100%, rgb(255 181 71 / .14), transparent 70%); }
+  .portada .ancho { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; }
+  h1 { font-size:clamp(42px,6.8vw,88px); letter-spacing:-.04em; line-height:1; }
+  h1 span { display:block; animation:sube .9s var(--salida) both; }
+  h1 span:nth-child(2) { animation-delay:.09s; }
+  h1 span:nth-child(3) { animation-delay:.18s; color:var(--ambar); }
+  .portada p { font-size:clamp(16px,1.5vw,19px); color:var(--suave); max-width:44ch; margin:26px 0 32px; animation:sube .9s .28s var(--salida) both; }
+  .acciones { display:flex; flex-wrap:wrap; gap:12px; animation:sube .9s .36s var(--salida) both; }
+  @keyframes sube { from { opacity:0; transform:translateY(28px); } }
+
+  /* Tarjeta */
+  .tarjeta { --c:var(--rojo); --tinta:#fff; position:relative; overflow:hidden; width:100%; border-radius:26px; padding:26px; color:var(--tinta);
+    background:linear-gradient(150deg, color-mix(in oklab,var(--c),#fff 14%), var(--c) 45%, color-mix(in oklab,var(--c),#000 38%));
+    box-shadow:0 40px 80px -20px rgb(0 0 0 / .65), inset 0 1px 0 rgb(255 255 255 / .35); }
+  .tarjeta header, .tarjeta .pie { all:unset; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .tarjeta header { font-weight:700; font-size:19px; }
+  .tarjeta header i { width:26px; height:26px; background:currentColor; mask:var(--estrella) center/contain no-repeat; flex:none; }
+  .sellos { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:26px 0 22px; }
+  .sellos b { position:relative; aspect-ratio:1; border-radius:50%; border:2px dashed color-mix(in srgb,var(--tinta) 55%,transparent); }
+  .sellos b::before { content:""; position:absolute; inset:-2px; border-radius:50%; background:var(--tinta); transform:scale(0); transition:transform .45s cubic-bezier(.34,1.7,.64,1); }
+  .sellos b::after { content:""; position:absolute; inset:22%; background:var(--c); mask:var(--estrella) center/contain no-repeat; transform:scale(0) rotate(-90deg); transition:transform .5s cubic-bezier(.34,1.7,.64,1) .06s; }
+  .sellos b.on::before { transform:scale(1); }
+  .sellos b.on::after { transform:scale(1) rotate(0); }
+  .tarjeta .pie { font-size:14px; font-weight:500; }
+
+  .escena { perspective:1200px; display:grid; place-items:center; min-height:480px; }
+  .grupo { position:relative; width:min(380px,100%); transform-style:preserve-3d; transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,-16deg)); transition:transform .5s var(--salida); }
+  .flota { animation:flota 7s ease-in-out infinite; transform-style:preserve-3d; }
+  @keyframes flota { 50% { transform:translateY(-16px) rotateZ(1.2deg); } }
+  .escena .tarjeta { animation:entra 1.2s .15s var(--salida) both; }
+  @keyframes entra { from { opacity:0; transform:rotateY(-70deg) translateY(60px); } }
+  .escena .tarjeta::after { content:""; position:absolute; inset:-40% -60%; background:linear-gradient(105deg,transparent 42%,rgb(255 255 255 / .28) 50%,transparent 58%); animation:brillo 5.5s 1.2s ease-in-out infinite; transform:translateX(-70%); pointer-events:none; }
+  @keyframes brillo { 45%,100% { transform:translateX(70%); } }
+  .moneda { position:absolute; width:var(--t); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 32% 28%,#fff2d6,var(--ambar) 45%,#b36a0a); box-shadow:0 18px 30px -8px rgb(0 0 0 / .55), inset 0 0 0 4px rgb(255 255 255 / .22); transform:translateZ(var(--z)); }
+  .moneda i { position:absolute; inset:24%; background:#7a4500; mask:var(--estrella) center/contain no-repeat; }
+  .moneda span { position:absolute; inset:0; }
+  .moneda { animation:gira 6s ease-in-out infinite; animation-delay:var(--d); }
+  @keyframes gira { 50% { translate:0 -22px; rotate:18deg; } }
+
+  /* Recorrido con scroll */
+  .recorrido { position:relative; height:340vh; background:var(--vino); }
+  .fijo { position:sticky; top:0; height:100svh; display:flex; align-items:center; overflow:hidden; }
+  .fijo .ancho { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .pasos { list-style:none; padding:0; margin:36px 0 0; display:grid; gap:8px; }
+  .pasos li { padding:18px 22px; border-radius:18px; border:1px solid transparent; opacity:.38; transition:opacity .4s, background .4s, border-color .4s; }
+  .pasos li.activo { opacity:1; background:rgb(255 255 255 / .06); border-color:var(--linea); }
+  .pasos h3 { font-size:21px; margin-bottom:4px; }
+  .pasos p { margin:0; color:var(--suave); }
+  .telefono { justify-self:center; width:min(310px,100%); height:min(620px,80svh); border-radius:46px; padding:11px; background:linear-gradient(160deg,#5b3b44,#14080c 30%,#3a222a); box-shadow:0 50px 100px -30px #000, 0 0 120px -20px rgb(217 8 65 / .55); }
+  .pantalla { position:relative; height:100%; border-radius:36px; overflow:hidden; background:var(--noche); }
+  .pantalla::before { content:""; position:absolute; top:10px; left:50%; width:86px; height:24px; margin-left:-43px; border-radius:20px; background:#000; z-index:3; }
+  .vista { position:absolute; inset:0; padding:58px 20px 24px; display:flex; flex-direction:column; justify-content:center; gap:18px; text-align:center; opacity:0; transform:translateY(26px) scale(.96); transition:opacity .45s, transform .6s var(--salida); }
+  .vista.activo { opacity:1; transform:none; }
+  .vista .tarjeta { text-align:left; padding:20px; border-radius:22px; }
+  .vista .sellos { gap:7px; margin:20px 0 16px; }
+  .vista strong { font-size:19px; }
+  .vista small { color:var(--suave); font-size:13px; }
+  .qr { position:relative; width:78%; margin-inline:auto; aspect-ratio:1; background:#fff; border-radius:22px; padding:16px; }
+  .qr svg { width:100%; height:100%; fill:var(--noche); display:block; }
+  .qr::after { content:""; position:absolute; left:8px; right:8px; height:3px; top:10%; background:var(--rojo); box-shadow:0 0 18px 5px rgb(217 8 65 / .7); animation:escanea 2.2s ease-in-out infinite alternate; }
+  @keyframes escanea { to { top:89%; } }
+  .premio { width:132px; margin-inline:auto; }
+  .premio .moneda { display:block; position:relative; width:132px; --z:0px; --d:0s; animation-duration:3s; }
+  .confeti { position:absolute; left:50%; top:40%; width:9px; height:15px; border-radius:2px; background:var(--k); opacity:0; }
+  .vista.activo .confeti { animation:estalla 1.3s var(--salida) both; animation-delay:var(--d); }
+  @keyframes estalla { 0% { opacity:1; transform:translate(0,0) rotate(0); } 100% { opacity:0; transform:translate(var(--x),var(--y)) rotate(var(--g)); } }
+
+  /* Tu marca */
+  .seccion { padding:clamp(80px,11vw,150px) 0; }
+  .seccion > .ancho > p, .intro { color:var(--suave); font-size:18px; max-width:50ch; margin:18px 0 0; }
+  .estudio { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
+  .control { margin-top:30px; }
+  .control label, .control legend { display:block; font-weight:600; font-size:14px; margin-bottom:10px; padding:0; }
+  .control input[type=text] { width:100%; max-width:380px; min-height:52px; padding:0 18px; border-radius:14px; border:1px solid var(--linea); background:rgb(255 255 255 / .06); color:inherit; font:500 16px Inter,sans-serif; }
+  fieldset { border:0; padding:0; margin:30px 0 0; }
+  .colores { display:flex; flex-wrap:wrap; gap:12px; }
+  .colores input { appearance:none; width:44px; height:44px; border-radius:50%; margin:0; cursor:pointer; background:var(--k); border:3px solid var(--noche); box-shadow:0 0 0 1px var(--linea); transition:transform .25s var(--salida), box-shadow .25s; }
+  .colores input:hover { transform:scale(1.1); }
+  .colores input:checked { box-shadow:0 0 0 3px var(--texto); }
+  .muestra { max-width:420px; width:100%; justify-self:center; transform:rotate(-3deg); }
+  .muestra .tarjeta { transition:box-shadow .4s; box-shadow:0 40px 90px -20px color-mix(in srgb,var(--c) 70%,transparent), inset 0 1px 0 rgb(255 255 255 / .35); }
+
+  /* Planes */
+  .planes { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:52px; }
+  .plan { display:flex; flex-direction:column; padding:clamp(26px,3.5vw,44px); border-radius:28px; background:var(--vino); border:1px solid var(--linea); }
+  .plan.combo { background:linear-gradient(155deg,var(--rojo),#7d0426); border-color:rgb(255 255 255 / .28); box-shadow:0 40px 100px -40px var(--rojo); }
+  .plan h3 { font-size:22px; }
+  .precio { font-size:clamp(40px,5vw,58px); font-weight:700; letter-spacing:-.04em; line-height:1.1; margin:22px 0 4px; }
+  .precio small { font-size:16px; font-weight:500; letter-spacing:0; color:var(--suave); }
+  .plan p.nota { margin:0; color:var(--suave); }
+  .combo p.nota { color:#ffe3ea; }
+  .plan ul { list-style:none; padding:0; margin:28px 0 34px; display:grid; gap:12px; }
+  .plan li { display:flex; gap:12px; }
+  .plan li::before { content:""; flex:none; width:15px; height:15px; margin-top:5px; background:var(--ambar); mask:var(--estrella) center/contain no-repeat; }
   .plan .btn { margin-top:auto; }
-  footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--soft); font-size:14px; }
-  @media (max-width:760px) {
-    .hero { grid-template-columns:1fr; padding-top:40px; padding-bottom:56px; }
-    .pasos, .planes { grid-template-columns:1fr; }
-    .barra .ancho { gap:16px; }
-    .barra .oculto { display:none; }
+  .combo .btn { background:#fff; color:#8a0529; border-color:#fff; }
+  .combo .btn:hover { background:#ffe9ee; }
+
+  .cierre { text-align:center; background:radial-gradient(60% 100% at 50% 110%,rgb(217 8 65 / .7),transparent 70%); }
+  .cierre h2 { font-size:clamp(38px,7vw,84px); max-width:14ch; margin:0 auto 38px; }
+  footer { border-top:1px solid var(--linea); padding:30px 0 44px; font-size:14px; color:var(--suave); }
+
+  .js .aparece { opacity:0; transform:translateY(40px); transition:opacity .8s var(--salida), transform .8s var(--salida); }
+  .js .aparece.visto { opacity:1; transform:none; }
+
+  @media (max-width:820px) {
+    header nav { gap:18px; }
+    header .oculto { display:none; }
+    .portada .ancho, .estudio, .planes { grid-template-columns:1fr; }
+    .portada { padding-top:104px; }
+    .escena { min-height:360px; }
+    .grupo { width:min(310px,84%); }
+    .fijo { padding-top:68px; }
+    .fijo .ancho { grid-template-columns:1fr; gap:14px; align-content:center; }
+    .fijo h2 { font-size:28px; text-align:center; }
+    .pasos { margin:0; order:2; }
+    .pasos li { display:none; text-align:center; padding:12px 16px; }
+    .pasos li.activo { display:block; }
+    .fijo .texto { display:contents; }
+    .telefono { width:240px; height:min(440px,52svh); border-radius:38px; }
+    .pantalla { border-radius:29px; }
+    .vista { padding:46px 14px 16px; gap:12px; }
+    .vista .tarjeta { padding:15px; }
+    .vista .sellos { gap:5px; margin:14px 0 12px; }
+    .premio, .premio .moneda { width:92px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *,*::before,*::after { animation:none !important; transition:none !important; }
+    .js .aparece { opacity:1; transform:none; }
   }
 </style>
 </head>
 <body>
-<header class="barra">
+<header id="barra">
   <nav class="ancho" aria-label="Principal">
-    <b>Aurum</b>
+    <a class="marca" href="#"><img src="/icon.svg" alt="">Aurum</a>
     <a class="oculto" href="#como">Cómo funciona</a>
+    <a class="oculto" href="#marca">Tu marca</a>
     <a href="#planes">Planes</a>
     <a href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20para%20mi%20negocio" target="_blank" rel="noopener">WhatsApp</a>
   </nav>
 </header>
 
 <main>
-  <div class="ancho hero">
-    <div>
-      <h1>La tarjeta de sellos que tu cliente no pierde</h1>
-      <p>Vive en Apple Wallet o Google Wallet con tu logo y tus colores. Tu cliente escanea un código, junta sellos y regresa por su premio.</p>
-      <div class="row">
-        <a class="btn btn-primary grande" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20para%20mi%20negocio" target="_blank" rel="noopener">Probar 7 días gratis</a>
-        <a class="btn grande" href="#planes">Ver planes</a>
-      </div>
-    </div>
-    <div class="muestra" role="img" aria-label="Ejemplo de tarjeta con 7 de 10 sellos">
-      <strong>Café Aurora</strong>
-      <div class="puntos"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class=""></span><span class=""></span><span class=""></span></div>
-      <small>7 de 10 sellos. Faltan 3 para tu café gratis.</small>
-    </div>
-  </div>
-
-  <section class="bloque" id="como">
+  <section class="portada">
     <div class="ancho">
-      <h2>Cómo funciona</h2>
-      <ol class="pasos">
-        <li><h3>Escanea el código</h3><p>Lo pegas en tu mostrador. Tu cliente se registra desde la cámara, sin descargar nada.</p></li>
-        <li><h3>Junta sellos</h3><p>En cada compra escaneas su tarjeta y su avance se actualiza al momento.</p></li>
-        <li><h3>Canjea su premio</h3><p>Tú decides los premios. Al completar los sellos, se lo entregas y lo marcas en tu panel.</p></li>
-      </ol>
+      <div>
+        <h1><span>La tarjeta que</span> <span>tu cliente</span> <span>no pierde.</span></h1>
+        <p>Tarjeta de sellos en Apple Wallet o Google Wallet, con tu logo y tus colores. Escanean, juntan sellos y regresan por su premio.</p>
+        <div class="acciones">
+          <a class="btn primario" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20para%20mi%20negocio" target="_blank" rel="noopener">Probar 7 días gratis</a>
+          <a class="btn" href="#como">Ver cómo funciona</a>
+        </div>
+      </div>
+      <div class="escena" id="escena" role="img" aria-label="Ejemplo: tarjeta de Café Aurora con 7 de 10 sellos">
+        <div class="grupo" id="grupo">
+          <div class="flota">
+            <div class="tarjeta">
+              <header>Café Aurora <i></i></header>
+              <div class="sellos" id="sellos-portada" data-total="10"></div>
+              <div class="pie"><span>7 de 10 sellos</span><span>3 para tu café gratis</span></div>
+            </div>
+          </div>
+          <span class="moneda" style="--t:86px;--z:90px;--d:-1s;top:-92px;right:-8px"><i></i></span>
+          <span class="moneda" style="--t:54px;--z:50px;--d:-3s;bottom:-84px;left:2px"><i></i></span>
+          <span class="moneda" style="--t:38px;--z:-60px;--d:-4.5s;top:-78px;left:34px;opacity:.7"><i></i></span>
+          <span class="moneda" style="--t:66px;--z:120px;--d:-2s;bottom:-70px;right:26px"><i></i></span>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="bloque" id="planes">
+  <section class="recorrido" id="como" aria-labelledby="como-titulo">
+    <div class="fijo">
+      <div class="ancho">
+        <div class="texto">
+          <h2 id="como-titulo">Tres pasos en tu mostrador</h2>
+          <ol class="pasos">
+            <li class="activo"><h3>Escanea el código</h3><p>Lo pegas en tu mostrador. Tu cliente se registra con la cámara, sin descargar nada.</p></li>
+            <li><h3>Junta sellos</h3><p>En cada compra escaneas su tarjeta y su avance se actualiza al momento.</p></li>
+            <li><h3>Canjea su premio</h3><p>Tú decides el premio. Al completar la tarjeta, lo entregas y lo marcas en tu panel.</p></li>
+          </ol>
+        </div>
+        <div class="telefono" aria-hidden="true">
+          <div class="pantalla">
+            <div class="vista activo">
+              <strong>Café Aurora</strong>
+              <div class="qr"><svg id="qr" viewBox="0 0 21 21" shape-rendering="crispEdges"></svg></div>
+              <small>Escanea y crea tu tarjeta</small>
+            </div>
+            <div class="vista">
+              <div class="tarjeta">
+                <header>Café Aurora <i></i></header>
+                <div class="sellos" id="sellos-scroll" data-total="10"></div>
+                <div class="pie"><span><span id="cuenta">0</span> de 10 sellos</span></div>
+              </div>
+              <small>Un sello por cada visita</small>
+            </div>
+            <div class="vista" id="vista-premio">
+              <div class="premio"><span class="moneda"><i></i></span></div>
+              <strong>¡Café gratis!</strong>
+              <small>Muestra esta pantalla en el mostrador</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="marca">
+    <div class="ancho estudio">
+      <div class="aparece">
+        <h2>Con tu nombre y tus colores</h2>
+        <p class="intro">Pruébalo aquí: escribe el nombre de tu negocio y elige un color.</p>
+        <div class="control">
+          <label for="nombre">Nombre de tu negocio</label>
+          <input type="text" id="nombre" maxlength="22" placeholder="Barbería Lobo" autocomplete="organization">
+        </div>
+        <fieldset>
+          <legend class="control" style="margin:0 0 10px">Color</legend>
+          <div class="colores" id="colores">
+            <input type="radio" name="color" value="#d90841" style="--k:#d90841" aria-label="Rojo" checked>
+            <input type="radio" name="color" value="#1f6f5c" style="--k:#1f6f5c" aria-label="Verde">
+            <input type="radio" name="color" value="#2447c9" style="--k:#2447c9" aria-label="Azul">
+            <input type="radio" name="color" value="#7b2fbf" style="--k:#7b2fbf" aria-label="Morado">
+            <input type="radio" name="color" value="#c2540a" style="--k:#c2540a" aria-label="Naranja">
+            <input type="radio" name="color" value="#222222" style="--k:#222222" aria-label="Negro">
+          </div>
+        </fieldset>
+      </div>
+      <div class="muestra aparece">
+        <div class="tarjeta" id="tu-tarjeta">
+          <header><span id="tu-nombre">Barbería Lobo</span> <i></i></header>
+          <div class="sellos" id="sellos-marca" data-total="10"></div>
+          <div class="pie"><span>6 de 10 sellos</span><span>Faltan 4</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="planes" style="padding-top:0">
     <div class="ancho">
-      <h2>Úsalo solo o junto con tu CRM</h2>
+      <h2 class="aparece">Úsalo solo o junto con tu CRM</h2>
       <div class="planes">
-        <div class="plan">
+        <div class="plan aparece">
           <h3>Aurum</h3>
           <p class="precio">$500 <small>MXN al mes</small></p>
-          <p class="hint">7 días gratis, sin contrato.</p>
+          <p class="nota">7 días gratis, sin contrato.</p>
           <ul>
             <li>Tarjeta con tu logo y colores</li>
             <li>Código QR para tu mostrador</li>
             <li>Panel con clientes, sellos y premios</li>
             <li>Soporte por WhatsApp</li>
           </ul>
-          <a class="btn grande" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20para%20mi%20negocio" target="_blank" rel="noopener">Quiero Aurum</a>
+          <a class="btn" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20para%20mi%20negocio" target="_blank" rel="noopener">Quiero Aurum</a>
         </div>
-        <div class="plan crm">
+        <div class="plan combo aparece">
           <h3>Aurum + AmbarCRM</h3>
           <p class="precio">A tu medida</p>
-          <p class="hint">Lealtad dentro del CRM donde atiendes tus chats.</p>
+          <p class="nota">Lealtad dentro del CRM donde atiendes tus chats.</p>
           <ul>
             <li>Todo lo de Aurum</li>
-            <li>Ves la tarjeta de cada cliente en su ficha</li>
+            <li>La tarjeta de cada cliente en su ficha</li>
             <li>Sellas y canjeas sin salir del CRM</li>
             <li>Se conectan en un par de clics</li>
           </ul>
-          <a class="btn btn-primary grande" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20junto%20con%20AmbarCRM" target="_blank" rel="noopener">Cotizar los dos</a>
+          <a class="btn" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20junto%20con%20AmbarCRM" target="_blank" rel="noopener">Cotizar los dos</a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="seccion cierre">
+    <div class="ancho aparece">
+      <h2>Haz que regresen por su premio.</h2>
+      <a class="btn primario" href="https://wa.me/529932061338?text=Hola%2C%20quiero%20Aurum%20para%20mi%20negocio" target="_blank" rel="noopener">Probar 7 días gratis</a>
     </div>
   </section>
 </main>
@@ -123,5 +328,73 @@
 <footer>
   <div class="ancho">Aurum es un producto de Ámbar Rojo Studios. WhatsApp <a href="https://wa.me/529932061338">+52 993 206 1338</a>. <a href="/privacidad.html">Privacidad</a></div>
 </footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add('js');
+
+document.querySelectorAll('.sellos').forEach((el) => { el.innerHTML = '<b></b>'.repeat(el.dataset.total); });
+const sellar = (id, n) => [...$(id).children].forEach((b, i) => b.classList.toggle('on', i < n));
+
+// Portada: los sellos caen uno por uno
+for (let n = 1; n <= 7; n++) setTimeout(() => sellar('sellos-portada', n), quieto ? 0 : 900 + n * 160);
+
+// Portada: la tarjeta sigue al cursor
+const grupo = $('grupo');
+if (!quieto && matchMedia('(pointer: fine)').matches) {
+  addEventListener('pointermove', (e) => {
+    grupo.style.setProperty('--ry', (e.clientX / innerWidth - 0.65) * 34 + 'deg');
+    grupo.style.setProperty('--rx', (0.5 - e.clientY / innerHeight) * 22 + 'deg');
+  }, { passive: true });
+}
+
+// QR decorativo
+let celdas = '';
+const esquina = (x, y) => (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (!esquina(x, y) && (x * 7 + y * 13 + x * y * 3) % 5 < 2) celdas += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+for (const [x, y] of [[0, 0], [14, 0], [0, 14]]) celdas += `<path d="M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5z" fill-rule="evenodd"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`;
+$('qr').innerHTML = celdas;
+
+// Confeti del premio
+for (let i = 0; i < 28; i++) {
+  const c = document.createElement('i');
+  const angulo = (i / 28) * Math.PI * 2, radio = 90 + (i % 4) * 42;
+  c.className = 'confeti';
+  c.style.cssText = `--x:${Math.cos(angulo) * radio}px;--y:${Math.sin(angulo) * radio * 1.3}px;--g:${i * 47}deg;--d:${(i % 5) * 0.04}s;--k:${['#ffb547', '#d90841', '#fff'][i % 3]}`;
+  $('vista-premio').append(c);
+}
+
+// Recorrido: el scroll mueve los pasos y llena la tarjeta
+const como = $('como');
+const pasos = como.querySelectorAll('.pasos li');
+const vistas = como.querySelectorAll('.vista');
+function alBajar() {
+  $('barra').classList.toggle('bajado', scrollY > 20);
+  const r = como.getBoundingClientRect();
+  const avance = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  const paso = avance < 0.25 ? 0 : avance < 0.76 ? 1 : 2;
+  pasos.forEach((li, i) => li.classList.toggle('activo', i === paso));
+  vistas.forEach((v, i) => v.classList.toggle('activo', i === paso));
+  const n = Math.min(10, Math.max(0, Math.round(((avance - 0.25) / 0.45) * 10)));
+  sellar('sellos-scroll', n);
+  $('cuenta').textContent = n;
+}
+addEventListener('scroll', alBajar, { passive: true });
+addEventListener('resize', alBajar);
+alBajar();
+
+// Tu marca
+$('nombre').addEventListener('input', (e) => { $('tu-nombre').textContent = e.target.value.trim() || 'Barbería Lobo'; });
+$('colores').addEventListener('change', (e) => $('tu-tarjeta').style.setProperty('--c', e.target.value));
+
+const vigia = new IntersectionObserver((lista) => lista.forEach((x) => {
+  if (!x.isIntersecting) return;
+  x.target.classList.add('visto');
+  if (x.target.classList.contains('muestra')) for (let n = 1; n <= 6; n++) setTimeout(() => sellar('sellos-marca', n), 300 + n * 130);
+  vigia.unobserve(x.target);
+}), { threshold: 0.2 });
+document.querySelectorAll('.aparece').forEach((el) => vigia.observe(el));
+</script>
 </body>
 </html>
