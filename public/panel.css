@@ -54,10 +54,11 @@ button.danger { color:var(--bad); }
 .brand b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .brand small { display:block; font-size:12px; opacity:.85; }
 .side nav { display:flex; flex-direction:column; gap:4px; }
-.side nav a { white-space:nowrap; color:#fff; text-decoration:none; padding:10px 12px; border-radius:12px; font-weight:500; }
+.side nav svg { width:18px; height:18px; flex:none; }
+.side nav a { display:flex; align-items:center; gap:10px; white-space:nowrap; color:#fff; text-decoration:none; padding:10px 12px; border-radius:12px; font-weight:500; }
 .side nav a:hover { background:hsl(0 0% 100% / .15); }
 .side :focus-visible { outline-color:#fff; }
-.main { padding:28px 32px 48px; max-width:1120px; width:100%; }
+.main { padding:28px 32px 48px; max-width:1280px; width:100%; margin:0 auto; }
 .head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
 .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:20px; margin-bottom:16px; scroll-margin-top:16px; }
 .panel:empty { display:none; }
