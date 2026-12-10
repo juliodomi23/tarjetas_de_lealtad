@@ -43,6 +43,8 @@ app.use((_req, res, next) => {
   next();
 });
 
+// La landing vive en la raíz para que Google la indexe sin redirección
+app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public/landing.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 
 if (SUPER_PASS === 'super-cambiar')

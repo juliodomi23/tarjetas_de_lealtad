@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /superadmin.html
+Disallow: /conectar.html
+Disallow: /api/
+Sitemap: https://lealtad.ambarrojostudios.cloud/sitemap.xml
