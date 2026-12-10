@@ -3,177 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ámbar Rojo — Negocios</title>
-<link rel="stylesheet" href="style.css">
-<style>
-  body { display:block; padding:20px; }
-  .wrap { max-width:1100px; margin:0 auto; }
-
-  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
-  .brand { display:flex; align-items:center; gap:14px; }
-  .logo { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,#e23b3b,#b62d2d);
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 8px 24px rgba(226,59,59,.4); flex:none; }
-  .brand h1 { font-size:1.4rem; margin:0; line-height:1.1; }
-  .brand .sub { color:#8b90a8; font-size:.8rem; margin-top:2px; }
-  .top-actions { display:flex; gap:8px; }
-  .ghost { width:auto; padding:9px 16px; margin:0; background:#1a1f35; color:#f2f3f7;
-    border:1px solid #2c3354; display:flex; align-items:center; gap:8px; font-size:.88rem;
-    transition:border-color .2s, background .2s; }
-  .ghost:hover { background:#222843; border-color:#3a4470; }
-  .ghost.primary { background:#e23b3b; border-color:#e23b3b; }
-  .ghost.primary:hover { opacity:.85; }
-
-  /* ── KPI strip ── */
-  .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:24px; }
-  .kpi { background:#1a1f35; border:1px solid #232a47; border-radius:14px; padding:14px 16px; }
-  .kpi .n { font-size:2rem; font-weight:700; line-height:1; }
-  .kpi .l { color:#8b90a8; font-size:.78rem; margin-top:4px; }
-
-  /* ── Business cards ── */
-  .biz-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
-  .biz-card { background:#1a1f35; border:1px solid #232a47; border-radius:18px; padding:20px;
-    transition:border-color .2s, transform .2s; }
-  .biz-card:hover { border-color:#3a4470; transform:translateY(-2px); }
-
-  .biz-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
-  .biz-dot { width:42px; height:42px; border-radius:12px; flex:none;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 6px 16px rgba(0,0,0,.3); }
-  .biz-name { font-size:1.05rem; font-weight:700; line-height:1.2; }
-  .biz-slug { color:#8b90a8; font-size:.78rem; font-family:monospace; }
-
-  .biz-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px; }
-  .biz-stat { background:#111528; border-radius:10px; padding:10px 12px; text-align:center; }
-  .biz-stat .sn { font-size:1.3rem; font-weight:700; line-height:1; }
-  .biz-stat .sl { color:#8b90a8; font-size:.7rem; margin-top:3px; }
-
-  .biz-actions { display:flex; gap:8px; }
-  .btn-panel { flex:1; background:#e23b3b; color:#fff; border:none; border-radius:10px;
-    padding:9px 14px; font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit;
-    transition:opacity .2s; text-align:center; text-decoration:none; display:block; }
-  .btn-panel:hover { opacity:.85; }
-  .btn-edit { background:#1f2547; border:1px solid #2c3354; color:#f2f3f7; border-radius:10px;
-    padding:9px 14px; font-size:.85rem; cursor:pointer; font-family:inherit;
-    transition:border-color .2s, background .2s; }
-  .btn-edit:hover { background:#222843; border-color:#3a4470; }
-
-  /* ── Modal crear negocio ── */
-  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none;
-    align-items:center; justify-content:center; z-index:100; padding:20px; }
-  .modal-bg.open { display:flex; }
-  .modal { background:#1a1f35; border:1px solid #2c3354; border-radius:20px;
-    padding:24px; width:100%; max-width:480px; }
-  .modal h2 { margin:0 0 20px; font-size:1.1rem; }
-  .field { margin-bottom:12px; }
-  .field label { display:block; font-size:.78rem; color:#8b90a8; margin-bottom:5px; }
-  .field input { width:100%; box-sizing:border-box; background:#111528; border:1px solid #2c3354;
-    border-radius:10px; padding:10px 12px; color:#f2f3f7; font-size:.9rem; font-family:inherit; }
-  .field input:focus { outline:none; border-color:#e23b3b; }
-  .modal-actions { display:flex; gap:10px; margin-top:20px; }
-  .modal-actions button { flex:1; padding:11px; border-radius:10px; font-size:.9rem;
-    font-weight:600; cursor:pointer; font-family:inherit; border:none; }
-  .modal-actions .cancel { background:#111528; color:#8b90a8; border:1px solid #2c3354; }
-  .modal-actions .cancel:hover { border-color:#3a4470; color:#f2f3f7; }
-  .modal-actions .confirm { background:#e23b3b; color:#fff; }
-  .modal-actions .confirm:hover { opacity:.85; }
-  .modal-actions .confirm:disabled { opacity:.5; cursor:default; }
-  .err-msg { color:#e23b3b; font-size:.82rem; margin-top:8px; min-height:18px; }
-
-  /* ── Edit modal ── */
-  #edit-modal .confirm { background:#3b82f6; }
-  #edit-modal .confirm:hover { opacity:.85; }
-
-  .state { color:#8b90a8; text-align:center; padding:40px 0; }
-  .spin { width:22px; height:22px; border:3px solid #2c3354; border-top-color:#e23b3b;
-    border-radius:50%; display:inline-block; animation:spin .8s linear infinite; vertical-align:middle; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-
-  /* ── Login ── */
-  .login-overlay { position:fixed; inset:0; background:#111528; z-index:200;
-    display:flex; align-items:center; justify-content:center; padding:20px; }
-  .login-card { background:#1a1f35; border:1px solid #232a47; border-radius:20px;
-    padding:36px 30px; width:100%; max-width:380px; text-align:center;
-    box-shadow:0 20px 60px rgba(0,0,0,.4); }
-  .login-card .logo { margin:0 auto 16px; width:56px; height:56px; border-radius:16px; }
-  .login-card h2 { margin:0 0 4px; font-size:1.2rem; }
-  .login-card .sub { color:#8b90a8; font-size:.85rem; margin-bottom:24px; }
-  .login-card input { width:100%; box-sizing:border-box; background:#111528; border:1px solid #2c3354;
-    border-radius:12px; padding:13px 15px; color:#f2f3f7; font-size:1rem; font-family:inherit;
-    text-align:center; letter-spacing:.1em; transition:border-color .2s; }
-  .login-card input:focus { outline:none; border-color:#e23b3b; }
-  .login-card button { width:100%; margin-top:14px; padding:13px; border:none; border-radius:12px;
-    background:#e23b3b; color:#fff; font-size:.95rem; font-weight:600; font-family:inherit; cursor:pointer;
-    transition:filter .2s; }
-  .login-card button:hover { filter:brightness(1.1); }
-  .login-card button:disabled { opacity:.5; cursor:not-allowed; }
-  .login-err { color:#f87171; font-size:.83rem; margin:10px 0 0; min-height:1.2em; }
-  .login-card.shake { animation:shake .4s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
-
-  /* ── Toast ── */
-  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
-    background:#1f4a32; color:#37d67a; border:1px solid #2b6a47; border-radius:12px;
-    padding:12px 20px; font-size:.88rem; font-weight:500; z-index:300;
-    transition:transform .3s ease; pointer-events:none; }
-  .toast.show { transform:translateX(-50%) translateY(0); }
-
-  :focus-visible { outline:2px solid #e23b3b; outline-offset:2px; border-radius:6px; }
-  @media (max-width:640px) { body { padding:14px; } .biz-grid { grid-template-columns:1fr; } }
-</style>
+<title>Negocios · Aurum</title>
+<link rel="stylesheet" href="/panel.css">
 </head>
 <body>
-<div class="wrap">
-
-  <!-- Header -->
-  <div class="top">
+<div class="app">
+  <aside class="side">
     <div class="brand">
-      <div class="logo">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-        </svg>
-      </div>
-      <div>
-        <h1>Ámbar Rojo Studios</h1>
-        <div class="sub">Panel de gestión · Tarjetas de lealtad</div>
+      <div class="avatar">A</div>
+      <div><b>Ámbar Rojo</b><small>Aurum, tarjetas de lealtad</small></div>
+    </div>
+    <nav aria-label="Secciones"><a href="superadmin.html">Negocios</a></nav>
+  </aside>
+  <main class="main">
+    <div class="head">
+      <h1>Negocios</h1>
+      <div class="row">
+        <button id="btn-refresh">Actualizar</button>
+        <button class="btn-primary" id="btn-new">Nuevo negocio</button>
       </div>
     </div>
-    <div class="top-actions">
-      <button class="ghost" id="btn-refresh">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        Actualizar
-      </button>
-      <button class="ghost primary" id="btn-new">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Nuevo negocio
-      </button>
-    </div>
-  </div>
 
   <!-- KPIs globales -->
-  <div class="kpi-strip" id="kpi-strip">
+  <div class="stats" id="kpi-strip">
     <div class="state"><span class="spin"></span></div>
   </div>
 
   <!-- Grid de negocios -->
-  <div id="biz-container">
+  <div class="panel" id="biz-container">
     <div class="state"><span class="spin"></span> Cargando negocios…</div>
   </div>
 
+  </main>
 </div>
 
 <!-- Modal: crear negocio -->
 <div class="modal-bg" id="create-modal">
   <div class="modal">
     <h2>Nuevo negocio</h2>
-    <div class="field"><label>Slug (URL-friendly, único)</label><input id="n-slug" type="text" placeholder="cafe-el-sol"></div>
+    <div class="field"><label>Identificador (va en la liga, no se repite)</label><input id="n-slug" type="text" placeholder="cafe-el-sol"></div>
     <div class="field"><label>Nombre del negocio</label><input id="n-name" type="text" placeholder="Café El Sol"></div>
     <div class="field"><label>Color principal (hex)</label><input id="n-color" type="text" value="#E23B3B" maxlength="7"></div>
     <div class="field">
-      <label>Logo (recomendado — sin logo, Google/Apple Wallet pueden rechazar la tarjeta)</label>
+      <label>Logo (sin logo, Google y Apple Wallet pueden rechazar la tarjeta)</label>
       <input id="n-logo" type="url" placeholder="https://...">
       <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
         <input id="n-logo-file" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:.8rem">
@@ -181,7 +53,7 @@
       </div>
     </div>
     <div class="field"><label>Duración del ciclo (días)</label><input id="n-cycle" type="number" value="30" min="1"></div>
-    <div class="field"><label>Clave del personal (admin_pass)</label><input id="n-pass" type="password" placeholder="clave-segura-123" autocomplete="new-password"></div>
+    <div class="field"><label>Clave del dueño</label><input id="n-pass" type="password" placeholder="clave-segura-123" autocomplete="new-password"></div>
     <div class="err-msg" id="n-err"></div>
     <div class="modal-actions">
       <button class="cancel" id="n-cancel">Cancelar</button>
@@ -198,7 +70,7 @@
     <div class="field"><label>Nombre del negocio</label><input id="e-name" type="text"></div>
     <div class="field"><label>Color principal (hex)</label><input id="e-color" type="text" maxlength="7"></div>
     <div class="field">
-      <label>Logo (recomendado — sin logo, Google/Apple Wallet pueden rechazar la tarjeta)</label>
+      <label>Logo (sin logo, Google y Apple Wallet pueden rechazar la tarjeta)</label>
       <input id="e-logo" type="url">
       <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
         <input id="e-logo-file" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:.8rem">
@@ -217,12 +89,7 @@
 <!-- Login -->
 <div class="login-overlay" id="login" style="display:none">
   <div class="login-card" id="login-card">
-    <div class="logo">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-      </svg>
-    </div>
+    <div class="avatar">A</div>
     <h2>Ámbar Rojo Studios</h2>
     <p class="sub">Panel de gestión · Acceso restringido</p>
     <form id="login-form">
@@ -238,7 +105,7 @@
   <div class="modal">
     <h2>Cambiar clave del personal</h2>
     <input type="hidden" id="p-slug">
-    <div class="field"><label>Nueva clave para <span id="p-slug-label" style="font-family:monospace;color:#f2f3f7"></span></label>
+    <div class="field"><label>Nueva clave para <span id="p-slug-label"></span></label>
       <input id="p-pass" type="text" placeholder="Clave nueva" autocomplete="off"></div>
     <div class="err-msg" id="p-err"></div>
     <div class="modal-actions">
@@ -312,7 +179,7 @@
   // ── Subir logo (crea o edita) ────────────────────────────────────────────────
   async function uploadLogo(file, urlInputId, msgId) {
     const msg = document.getElementById(msgId);
-    msg.textContent = 'Subiendo…'; msg.style.color = '#8b90a8';
+    msg.textContent = 'Subiendo…'; msg.style.color = 'var(--soft)';
     const fd = new FormData();
     fd.append('logo', file);
     try {
@@ -320,9 +187,9 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Error al subir');
       document.getElementById(urlInputId).value = data.url;
-      msg.textContent = '✓ Subido'; msg.style.color = '#37d67a';
+      msg.textContent = 'Logo subido'; msg.style.color = 'var(--ok)';
     } catch (e) {
-      msg.textContent = e.message; msg.style.color = '#e23b3b';
+      msg.textContent = e.message; msg.style.color = 'var(--bad)';
     }
   }
   document.getElementById('n-logo-file').onchange = e =>
@@ -354,25 +221,14 @@
   }
 
   // ── Render ────────────────────────────────────────────────────────────────────
-  function colorDot(color, size = 42) {
-    return `<div class="biz-dot" style="background:${color};box-shadow:0 6px 16px ${color}55;width:${size}px;height:${size}px;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0L12 5.36l-.77-.78a5.4 5.4 0 0 0-7.65 7.65l.78.77L12 20.66l7.64-7.66.78-.77a5.4 5.4 0 0 0 0-7.65z"/>
-      </svg>
-    </div>`;
-  }
-
   function renderKpis(list) {
-    const total   = list.filter(b => b.active).length;
-    const clients = list.reduce((s,b) => s + b.customers, 0);
-    const stamps  = list.reduce((s,b) => s + b.total_stamps, 0);
-    const newHoy  = list.reduce((s,b) => s + b.new_today, 0);
+    const suma = k => list.reduce((s, b) => s + b[k], 0);
+    const kpi = (n, l) => `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`;
     document.getElementById('kpi-strip').innerHTML = [
-      `<div class="kpi"><div class="n">${total}</div><div class="l">Negocios activos</div></div>`,
-      `<div class="kpi"><div class="n">${clients}</div><div class="l">Clientes totales</div></div>`,
-      `<div class="kpi"><div class="n">${stamps}</div><div class="l">Sellos otorgados</div></div>`,
-      `<div class="kpi"><div class="n">${newHoy}</div><div class="l">Clientes nuevos hoy</div></div>`,
+      kpi(list.filter(b => b.active).length, 'Negocios activos'),
+      kpi(suma('customers'), 'Clientes totales'),
+      kpi(suma('total_stamps'), 'Sellos otorgados'),
+      kpi(suma('new_today'), 'Clientes nuevos hoy'),
     ].join('');
   }
 
@@ -393,31 +249,28 @@
       return;
     }
     document.getElementById('biz-container').innerHTML =
-      `<div class="biz-grid">${list.map(b => `
-        <div class="biz-card" style="${b.active ? '' : 'opacity:.55'}">
-          <div class="biz-header">
-            ${colorDot(b.primary_color)}
-            <div>
-              <div class="biz-name">${escH(b.name)} ${b.active ? '' : '<span class="tag" style="background:#4a1414;color:#f87171">Inactivo</span>'}</div>
-              <div class="biz-slug">${escH(b.slug)}</div>
+      `<div class="tscroll"><table>
+        <thead><tr><th>Negocio</th><th>Clientes</th><th>Sellos</th><th>Nuevos hoy</th><th></th></tr></thead>
+        <tbody>${list.map(b => `
+        <tr class="${b.active ? '' : 'inactivo'}">
+          <td data-label="Negocio">
+            <div class="biz-id">
+              <span class="biz-dot" style="background:${escH(b.primary_color)}"></span>
+              <div>${escH(b.name)} ${b.active ? '' : '<span class="tag off">Inactivo</span>'}<div class="biz-slug">${escH(b.slug)}</div></div>
             </div>
-          </div>
-          <div class="biz-stats">
-            <div class="biz-stat"><div class="sn">${b.customers}</div><div class="sl">Clientes</div></div>
-            <div class="biz-stat"><div class="sn">${b.total_stamps}</div><div class="sl">Sellos</div></div>
-            <div class="biz-stat"><div class="sn">${b.new_today}</div><div class="sl">Nuevos hoy</div></div>
-          </div>
-          <div class="biz-actions">
-            <a class="btn-panel" href="/admin.html?b=${encodeURIComponent(b.slug)}" target="_blank">Ver panel</a>
-            <button class="btn-edit" onclick="openEdit(${escH(JSON.stringify(b))})">Editar</button>
-            <button class="btn-edit" onclick="changePass('${escH(b.slug)}')">Cambiar clave</button>
-          </div>
-          <div class="biz-actions" style="margin-top:8px">
-            <button class="btn-edit" onclick="toggleActive('${escH(b.slug)}', ${b.active ? 'false' : 'true'})">${b.active ? 'Desactivar' : 'Reactivar'}</button>
-            <button class="btn-edit" style="color:#f87171" onclick="removeBusiness('${escH(b.slug)}', '${escH(b.name).replace(/'/g,"\\'")}')">Borrar</button>
-          </div>
-        </div>`).join('')}
-      </div>`;
+          </td>
+          <td data-label="Clientes">${b.customers}</td>
+          <td data-label="Sellos">${b.total_stamps}</td>
+          <td data-label="Nuevos hoy">${b.new_today}</td>
+          <td class="acciones">
+            <a class="btn" href="/admin.html?b=${encodeURIComponent(b.slug)}" target="_blank">Ver panel</a>
+            <button class="link" onclick="openEdit(${escH(JSON.stringify(b))})">Editar</button>
+            <button class="link" onclick="changePass('${escH(b.slug)}')">Clave</button>
+            <button class="link" onclick="toggleActive('${escH(b.slug)}', ${b.active ? 'false' : 'true'})">${b.active ? 'Desactivar' : 'Reactivar'}</button>
+            <button class="link danger" onclick="removeBusiness('${escH(b.slug)}', '${escH(b.name).replace(/'/g,"\\'")}')">Borrar</button>
+          </td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
   }
 
   // ── Cargar datos ──────────────────────────────────────────────────────────────

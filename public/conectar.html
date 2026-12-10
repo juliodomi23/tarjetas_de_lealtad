@@ -1,4 +1,26 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar AmbarCRM · Aurum</title><link rel="stylesheet" href="/style.css">
-<main style="max-width:460px;margin:4rem auto;padding:1.5rem"><h1>Conectar con AmbarCRM</h1><p>AmbarCRM quiere ver tus clientes, sellar y canjear premios.</p><p>Podrás revocar el acceso desde tu panel de Aurum.</p>
-<form id="form"><label>Negocio<input name="slug" required autocomplete="username"></label><label>Clave del dueño<input name="clave" type="password" required autocomplete="current-password"></label><button>Autorizar</button></form><p id="error" role="alert"></p><p>Cierra esta ventana para cancelar.</p></main>
-<script src="/conectar.js"></script></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar AmbarCRM · Aurum</title>
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<main class="login-overlay">
+  <div class="login-card">
+    <div class="avatar">A</div>
+    <h1>Conectar con AmbarCRM</h1>
+    <p class="sub">AmbarCRM podrá ver tus clientes, sellar y canjear premios. Puedes revocar el acceso cuando quieras desde tu panel.</p>
+    <form id="form">
+      <div class="field"><label for="slug">Identificador de tu negocio</label><input id="slug" name="slug" required autocomplete="username"></div>
+      <div class="field"><label for="clave">Clave del dueño</label><input id="clave" name="clave" type="password" required autocomplete="current-password"></div>
+      <p class="login-err" id="error" role="alert"></p>
+      <button>Autorizar</button>
+    </form>
+    <p class="hint center">Para cancelar, cierra esta ventana.</p>
+  </div>
+</main>
+<script src="/conectar.js"></script>
+</body>
+</html>

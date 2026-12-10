@@ -3,263 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel — Dueño</title>
-<link rel="stylesheet" href="style.css">
+<title>Panel · Aurum</title>
+<link rel="stylesheet" href="/panel.css">
 <script src="/qrcode.min.js"></script>
-<style>
-  body { display:block; align-items:initial; padding:18px; }
-  .wrap { max-width:1200px; margin:0 auto; }
-  .grid { display:grid; grid-template-columns:1fr 1.3fr; gap:16px; align-items:start; margin-top:16px; }
-  .grid .panel { margin-top:0; height:100%; }
-  @media (max-width: 900px) { .grid { grid-template-columns:1fr; } }
-
-  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
-  .brand { display:flex; align-items:center; gap:12px; min-width:0; }
-  .badge { width:44px; height:44px; border-radius:12px; background:#e23b3b; flex:none;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 8px 20px rgba(226,59,59,.35); }
-  .brand h1 { font-size:1.35rem; margin:0; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .brand .sub { color:#8b90a8; font-size:.8rem; }
-  .ghost { width:auto; padding:10px 16px; margin:0; background:#1a1f35; color:#f2f3f7;
-    border:1px solid #2c3354; display:flex; align-items:center; gap:8px;
-    transition:border-color .2s, background .2s; }
-  .ghost:hover { background:#222843; border-color:#3a4470; }
-
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
-  .kpi { background:#1a1f35; border:1px solid #232a47; border-radius:14px; padding:15px;
-    display:flex; gap:12px; align-items:center; transition:border-color .2s, transform .2s; }
-  .kpi:hover { border-color:#3a4470; transform:translateY(-2px); }
-  .kpi .ic { width:38px; height:38px; border-radius:10px; flex:none;
-    display:flex; align-items:center; justify-content:center; }
-  .kpi .n { font-size:1.7rem; font-weight:700; line-height:1; }
-  .kpi .l { color:#8b90a8; font-size:.78rem; margin-top:3px; }
-
-  .panel { background:#1a1f35; border:1px solid #232a47; border-radius:16px; padding:18px; margin-top:16px; }
-  .panel h2 { font-size:1rem; margin:0 0 16px; display:flex; align-items:center; gap:8px; }
-
-  .chart { display:flex; align-items:flex-end; gap:5px; height:240px;
-    border-bottom:1px solid #2c3354; padding-top:20px; }
-  .bar { flex:1; background:linear-gradient(180deg,#e23b3b,#b62d2d); border-radius:5px 5px 0 0;
-    min-height:3px; position:relative; cursor:default; transition:filter .15s; }
-  .bar:hover { filter:brightness(1.2); }
-  .bar b { position:absolute; top:-17px; left:0; right:0; text-align:center; font-size:.7rem; color:#f2f3f7; }
-  .xlabels { display:flex; gap:5px; margin-top:6px; }
-  .xlabels span { flex:1; text-align:center; font-size:.6rem; color:#8b90a8; }
-
-  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
-  .toolbar .count { color:#8b90a8; font-size:.82rem; white-space:nowrap; }
-  .search { margin:0; flex:1; }
-  .tscroll { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; font-size:.9rem; }
-  thead th { position:sticky; top:0; background:#1a1f35; }
-  th, td { text-align:left; padding:11px 8px; border-bottom:1px solid #2c3354; white-space:nowrap; }
-  th { color:#8b90a8; font-weight:600; }
-  th.sortable { cursor:pointer; user-select:none; transition:color .2s; }
-  th.sortable:hover { color:#f2f3f7; }
-  th .arrow { opacity:.5; font-size:.7rem; }
-  tbody tr { transition:background .15s; }
-  tbody tr:hover { background:#222843; }
-  td a { color:#37d67a; text-decoration:none; }
-  td a:hover { text-decoration:underline; }
-  .tag { background:#2c3354; border-radius:8px; padding:2px 9px; font-size:.78rem; }
-  .tag.win { background:#1f4a32; color:#37d67a; }
-  .tag.near { background:#4a3a14; color:#f5a623; }
-  .btn-sm { background:#2c3354; color:#f2f3f7; border:none; border-radius:10px;
-    padding:8px 14px; font-size:.82rem; cursor:pointer; white-space:nowrap; }
-  .btn-sm:hover { background:#39406b; }
-  .btn-redeem { background:#1f4a32; color:#37d67a; }
-  .btn-redeem:hover { background:#276741; }
-  .state { color:#8b90a8; text-align:center; padding:28px 0; }
-  .spin { width:22px; height:22px; border:3px solid #2c3354; border-top-color:#e23b3b;
-    border-radius:50%; display:inline-block; animation:spin .8s linear infinite; vertical-align:middle; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-
-  /* ── Settings & Tiers ── */
-  .settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
-  @media (max-width:700px) { .settings-grid { grid-template-columns:1fr; } }
-
-  .field { margin-bottom:12px; }
-  .field label { display:block; font-size:.78rem; color:#8b90a8; margin-bottom:5px; }
-  .field input { width:100%; box-sizing:border-box; background:#111528; border:1px solid #2c3354;
-    border-radius:10px; padding:10px 12px; color:#f2f3f7; font-size:.9rem; font-family:inherit;
-    transition:border-color .2s; }
-  .field input:focus { outline:none; border-color:#e23b3b; }
-
-  /* ── Login ── */
-  .login-overlay { position:fixed; inset:0; background:#111528; z-index:100;
-    display:flex; align-items:center; justify-content:center; padding:20px; }
-  .login-card { background:#1a1f35; border:1px solid #232a47; border-radius:20px;
-    padding:36px 30px; width:100%; max-width:380px; text-align:center;
-    box-shadow:0 20px 60px rgba(0,0,0,.4); }
-  .login-card .badge { margin:0 auto 16px; width:56px; height:56px; border-radius:16px; }
-  .login-card h2 { margin:0 0 4px; font-size:1.2rem; }
-  .login-card .sub { color:#8b90a8; font-size:.85rem; margin-bottom:24px; }
-  .login-card input { width:100%; box-sizing:border-box; background:#111528; border:1px solid #2c3354;
-    border-radius:12px; padding:13px 15px; color:#f2f3f7; font-size:1rem; font-family:inherit;
-    text-align:center; letter-spacing:.1em; transition:border-color .2s; }
-  .login-card input:focus { outline:none; border-color:#e23b3b; }
-  .login-card button { width:100%; margin-top:14px; padding:13px; border:none; border-radius:12px;
-    background:#e23b3b; color:#fff; font-size:.95rem; font-weight:600; font-family:inherit; cursor:pointer;
-    transition:filter .2s; }
-  .login-card button:hover { filter:brightness(1.1); }
-  .login-card button:disabled { opacity:.5; cursor:not-allowed; }
-  .login-err { color:#f87171; font-size:.83rem; margin:10px 0 0; min-height:1.2em; }
-  .login-card.shake { animation:shake .4s; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
-
-  .btn-save { background:#e23b3b; color:#fff; border:none; border-radius:10px;
-    padding:10px 20px; font-size:.9rem; font-weight:600; cursor:pointer;
-    font-family:inherit; transition:opacity .2s; }
-  .btn-save:hover { opacity:.85; }
-  .btn-save:disabled { opacity:.5; cursor:default; }
-  .save-msg { font-size:.82rem; margin-left:12px; }
-  .save-msg.ok { color:#37d67a; }
-  .save-msg.err { color:#e23b3b; }
-
-  .tier-list { list-style:none; padding:0; margin:0 0 14px; }
-  .tier-list li { display:flex; align-items:center; gap:10px; padding:9px 0;
-    border-bottom:1px solid #2c3354; }
-  .tier-badge { background:#e23b3b22; color:#e23b3b; border-radius:8px;
-    padding:2px 10px; font-size:.82rem; font-weight:700; white-space:nowrap; }
-  .tier-desc { flex:1; font-size:.9rem; }
-  .tier-actions button { background:none; border:none; color:#8b90a8; cursor:pointer;
-    font-size:1.1rem; padding:2px 5px; border-radius:6px; transition:color .2s; }
-  .tier-actions button:hover { color:#f2f3f7; }
-  .tier-actions button.del:hover { color:#e23b3b; }
-
-  .tier-form { display:flex; gap:8px; flex-wrap:wrap; }
-  .tier-form input { background:#111528; border:1px solid #2c3354; border-radius:10px;
-    padding:8px 12px; color:#f2f3f7; font-size:.85rem; font-family:inherit; }
-  .tier-form input:focus { outline:none; border-color:#e23b3b; }
-  .tier-form input[type=number] { width:90px; }
-  .tier-form input[type=text] { flex:1; min-width:140px; }
-  .tier-form button { background:#e23b3b; color:#fff; border:none; border-radius:10px;
-    padding:8px 16px; font-size:.85rem; font-weight:600; cursor:pointer; font-family:inherit; }
-
-  /* ── Vista previa Wallet ── */
-  .preview-row { display:flex; gap:22px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
-  .phone-mock { text-align:center; width:230px; }
-  .phone-caption { color:#8b90a8; font-size:.78rem; margin-top:8px; }
-  .wallet-card { border-radius:16px; padding:16px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    box-shadow:0 10px 30px rgba(0,0,0,.35); min-height:260px; text-align:left; overflow:hidden; position:relative; }
-  .wallet-card .wc-logo { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.25);
-    display:inline-flex; align-items:center; justify-content:center; overflow:hidden; flex:none; }
-  .wallet-card .wc-logo img { width:100%; height:100%; object-fit:cover; }
-  .wallet-card .wc-top { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
-  .wallet-card .wc-small { font-size:.62rem; opacity:.75; text-transform:uppercase; letter-spacing:.04em; }
-  .wallet-card .wc-name { font-size:.8rem; font-weight:600; }
-  .wallet-card .wc-label { font-size:.62rem; opacity:.75; text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
-  .wallet-card .wc-value { font-size:1.5rem; font-weight:700; }
-  .wallet-card .wc-aux { font-size:.7rem; margin-top:10px; opacity:.85; }
-  .wallet-card .wc-strip { height:60px; margin:14px -16px -16px; background-size:cover; background-position:center; }
-  .ios-card .wc-name { font-size:.72rem; }
-  .and-card { padding-bottom:14px; }
-  .and-card .wc-biz { font-size:.78rem; font-weight:600; }
-  .and-card .wc-title { font-size:1.1rem; font-weight:700; margin-bottom:12px; }
-  .and-card .wc-member { margin-bottom:14px; }
-  .and-card .wc-row { display:flex; justify-content:space-between; gap:10px; margin-bottom:12px; }
-  .and-card .wc-row .wc-right { text-align:right; }
-  .and-card .wc-row .wc-value { font-size:1.3rem; }
-  .and-card .wc-qr { background:#fff; color:#111; width:60px; height:60px; margin:0 auto 4px;
-    border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; letter-spacing:-2px; }
-  .and-card .center { text-align:center; }
-
-  :focus-visible { outline:2px solid #e23b3b; outline-offset:2px; border-radius:6px; }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
-
-  @media (max-width:640px) {
-    body { padding:14px; }
-    .top { flex-wrap:wrap; }
-    .brand h1 { font-size:1.2rem; white-space:normal; }
-    .kpis { grid-template-columns:1fr 1fr; }
-    .kpi { padding:13px; }
-    .kpi .n { font-size:1.5rem; }
-    thead { display:none; }
-    table, tbody, tr, td { display:block; width:100%; }
-    tbody tr { border:1px solid #232a47; border-radius:12px; margin-bottom:10px;
-      background:#161b30; padding:4px 0; }
-    tbody tr:hover { background:#161b30; }
-    td { border:none; display:flex; justify-content:space-between; align-items:center;
-      gap:12px; padding:8px 14px; white-space:normal; }
-    td::before { content:attr(data-label); color:#8b90a8; font-size:.82rem; }
-    td[data-label="Nombre"] { font-weight:600; font-size:1.05rem; padding-top:12px; }
-    td[data-label="Nombre"]::before { display:none; }
-  }
-</style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
+<div class="app">
+  <aside class="side">
     <div class="brand">
-      <div class="badge" id="badge">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0L12 5.36l-.77-.78a5.4 5.4 0 0 0-7.65 7.65l.78.77L12 20.66l7.64-7.66.78-.77a5.4 5.4 0 0 0 0-7.65z"/></svg>
-      </div>
-      <div>
-        <h1 id="biz">Panel</h1>
-        <div class="sub">Programa de lealtad · vista del dueño</div>
-      </div>
+      <div class="avatar" id="badge">A</div>
+      <div><b>Aurum</b><small>Programa de lealtad</small></div>
     </div>
-    <button class="ghost" id="refresh">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      Actualizar
-    </button>
-  </div>
+    <nav aria-label="Secciones">
+      <a href="#resumen">Resumen</a>
+      <a href="#clientes">Clientes</a>
+      <a href="#recompensas">Recompensas</a>
+      <a href="#tarjeta">Tarjeta y alta</a>
+      <a href="#ajustes">Ajustes</a>
+    </nav>
+  </aside>
 
-  <div class="kpis" id="kpis">
-    <div class="state"><span class="spin"></span> Cargando métricas…</div>
-  </div>
-
-  <!-- Configuración + Tiers -->
-  <div class="settings-grid">
-    <div class="panel">
-      <h2>Configuración del negocio</h2>
-      <div class="field"><label>Nombre del negocio</label><input id="s-business" type="text" placeholder="Mi Negocio"></div>
-      <div class="field"><label>Color principal (hex)</label><input id="s-color" type="text" placeholder="#E23B3B" maxlength="7"></div>
-      <div class="field">
-        <label>Logo del negocio (recomendado — sin logo, Google/Apple Wallet pueden rechazar la tarjeta)</label>
-        <input id="s-logo" type="url" placeholder="https://...">
-        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-          <input id="s-logo-file" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:.8rem">
-          <span class="save-msg" id="s-logo-msg"></span>
-        </div>
-      </div>
-      <div class="field"><label>Fondo de la tarjeta (hex, vacío = default)</label><input id="s-cardbg" type="text" placeholder="#1A1A2E" maxlength="7"></div>
-      <div class="field"><label>URL de foto de fondo (opcional)</label><input id="s-cardbgimg" type="url" placeholder="https://..."></div>
-      <div class="field"><label>Color del texto de la tarjeta (hex, vacío = blanco)</label><input id="s-cardtext" type="text" placeholder="#FFFFFF" maxlength="7"></div>
-      <div class="field"><label>Frase de la tarjeta (opcional)</label><input id="s-tagline" type="text" placeholder="Ej. Tu café de siempre te premia"></div>
-      <div class="field"><label>Duración del ciclo (días)</label><input id="s-cycle" type="number" min="1" placeholder="30"></div>
-      <div style="display:flex;align-items:center">
-        <button class="btn-save" id="s-save">Guardar cambios</button>
-        <span class="save-msg" id="s-msg"></span>
-      </div>
-      <hr style="border:none;border-top:1px solid #2c3354;margin:18px 0">
-      <div class="field">
-        <label>Clave del personal (opcional — para sellar y canjear sin acceso al panel)</label>
-        <input id="s-staffpass" type="text" placeholder="Ej. tienda2024" autocomplete="off">
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button class="btn-save" id="s-staff-save">Guardar clave</button>
-        <button class="btn-sm" id="s-staff-off">Desactivar</button>
-        <span class="save-msg" id="s-staff-msg"></span>
-      </div>
+  <main class="main">
+    <div class="head" id="resumen">
+      <h1 id="biz">Panel</h1>
+      <button id="refresh">Actualizar</button>
     </div>
 
-    <div class="panel">
+    <div class="stats" id="kpis">
+      <div class="state"><span class="spin"></span> Cargando métricas…</div>
+    </div>
+
+    <section class="panel">
+      <h2>Sellos por día, últimos 14 días</h2>
+      <div id="chart"></div>
+    </section>
+
+    <section class="panel" id="clientes">
+      <h2>Clientes</h2>
+      <div class="toolbar">
+        <input id="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente">
+        <span class="count" id="count"></span>
+        <button id="csv-btn" type="button">Exportar CSV</button>
+      </div>
+      <div class="tscroll">
+        <table>
+          <thead><tr>
+            <th>Nombre</th><th>WhatsApp</th>
+            <th class="sortable" data-k="stamps">Sellos</th>
+            <th class="sortable" data-k="rewards">Premios</th>
+            <th class="sortable" data-k="pending_rewards">Por canjear</th>
+            <th class="sortable" data-k="created_at">Alta</th>
+          </tr></thead>
+          <tbody id="rows"><tr><td colspan="6" class="state"><span class="spin"></span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="recompensas">
       <h2>Recompensas</h2>
       <ul class="tier-list" id="tier-list"><li class="state"><span class="spin"></span></li></ul>
       <div class="tier-form">
-        <input type="number" id="t-stamps" min="1" placeholder="Sellos" title="Sellos requeridos">
-        <input type="text" id="t-desc" placeholder="Descripción del premio">
-        <button id="t-add">+ Agregar</button>
+        <input type="number" id="t-stamps" min="1" placeholder="Sellos" aria-label="Sellos requeridos">
+        <input type="text" id="t-desc" placeholder="Descripción del premio" aria-label="Descripción del premio">
+        <button id="t-add" class="btn-primary">Agregar</button>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Vista previa Wallet -->
-  <div class="panel">
-    <h2>Cómo se ve la tarjeta</h2>
+    <section class="panel" id="tarjeta">
+      <h2>Alta de clientes</h2>
+      <div class="row" style="gap:16px">
+        <div id="join-qr"></div>
+        <div style="flex:1;min-width:220px">
+          <div class="field">
+            <label for="join-link">Tu cliente escanea el código o abre esta liga</label>
+            <input id="join-link" type="text" readonly onclick="this.select()">
+          </div>
+          <div class="row">
+            <button id="join-copy" type="button">Copiar liga</button>
+            <span class="save-msg" id="join-copy-msg"></span>
+          </div>
+        </div>
+      </div>
+      <hr>
+      <h2>Cómo se ve la tarjeta</h2>
     <div class="preview-row">
       <div class="phone-mock">
         <div class="wallet-card ios-card" id="prev-ios">
@@ -296,64 +122,60 @@
         <p class="phone-caption">Google Wallet</p>
       </div>
     </div>
-    <p style="color:#8b90a8;font-size:.78rem;text-align:center;margin:0 0 16px">
-      Aproximado — el color de texto y contraste final los ajusta Wallet en el teléfono.
-    </p>
-    <hr style="border:none;border-top:1px solid #2c3354;margin:0 0 16px">
-    <label style="display:block;font-size:.78rem;color:#8b90a8;margin-bottom:8px">
-      Liga para que un cliente se dé de alta y agregue su tarjeta real — muéstrasela o que la escanee
-    </label>
-    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-      <div id="join-qr" style="background:#fff;border-radius:12px;padding:8px;line-height:0"></div>
-      <div style="flex:1;min-width:220px">
-        <div class="field" style="margin-bottom:8px">
-          <input id="join-link" type="text" readonly onclick="this.select()">
+      <p class="hint center">Vista aproximada. Wallet ajusta el contraste final en cada teléfono.</p>
+    </section>
+
+    <section class="panel" id="ajustes">
+      <h2>Configuración del negocio</h2>
+      <div class="two">
+        <div>
+          <div class="field"><label for="s-business">Nombre del negocio</label><input id="s-business" type="text" placeholder="Mi Negocio"></div>
+          <div class="field"><label for="s-tagline">Frase de la tarjeta (opcional)</label><input id="s-tagline" type="text" placeholder="Ej. Tu café de siempre te premia"></div>
+          <div class="field">
+            <label for="s-logo">Logo (sin logo, Google y Apple Wallet pueden rechazar la tarjeta)</label>
+            <input id="s-logo" type="url" placeholder="https://...">
+            <div class="row" style="margin-top:6px">
+              <input id="s-logo-file" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Subir logo">
+              <span class="save-msg" id="s-logo-msg"></span>
+            </div>
+          </div>
+          <div class="field"><label for="s-cycle">Duración del ciclo (días)</label><input id="s-cycle" type="number" min="1" placeholder="30"></div>
         </div>
-        <button class="btn-sm" id="join-copy" type="button">Copiar liga</button>
-        <span class="save-msg" id="join-copy-msg"></span>
+        <div>
+          <div class="field"><label for="s-color">Color principal (hex)</label><input id="s-color" type="text" placeholder="#E23B3B" maxlength="7"></div>
+          <div class="field"><label for="s-cardbg">Fondo de la tarjeta (hex, opcional)</label><input id="s-cardbg" type="text" placeholder="#1A1A2E" maxlength="7"></div>
+          <div class="field"><label for="s-cardtext">Color del texto (hex, vacío es blanco)</label><input id="s-cardtext" type="text" placeholder="#FFFFFF" maxlength="7"></div>
+          <div class="field"><label for="s-cardbgimg">URL de foto de fondo (opcional)</label><input id="s-cardbgimg" type="url" placeholder="https://..."></div>
+        </div>
       </div>
-    </div>
-  </div>
+      <div class="row">
+        <button class="btn-save" id="s-save">Guardar cambios</button>
+        <span class="save-msg" id="s-msg"></span>
+      </div>
+      <hr>
+      <div class="field" style="max-width:420px">
+        <label for="s-staffpass">Clave del personal (opcional, solo sella y canjea)</label>
+        <input id="s-staffpass" type="text" placeholder="Ej. tienda2024" autocomplete="off">
+      </div>
+      <div class="row">
+        <button class="btn-save" id="s-staff-save">Guardar clave</button>
+        <button id="s-staff-off">Desactivar</button>
+        <span class="save-msg" id="s-staff-msg"></span>
+      </div>
+    </section>
 
-  <div class="panel" id="crm-integration" style="margin-bottom:16px"></div>
-
-  <!-- Gráfica + Clientes -->
-  <div class="grid">
-    <div class="panel">
-      <h2>Sellos por día <span style="color:#8b90a8;font-weight:400">· últimos 14 días</span></h2>
-      <div id="chart"></div>
-    </div>
-    <div class="panel">
-      <h2>Clientes</h2>
-      <div class="toolbar">
-        <input class="search" id="search" placeholder="Buscar por nombre o teléfono…">
-        <span class="count" id="count"></span>
-        <button class="btn-sm" id="csv-btn" type="button">Exportar CSV</button>
-      </div>
-      <div class="tscroll">
-        <table>
-          <thead><tr>
-            <th>Nombre</th><th>WhatsApp</th>
-            <th class="sortable" data-k="stamps">Sellos <span class="arrow">↕</span></th>
-            <th class="sortable" data-k="rewards">Premios <span class="arrow">↕</span></th>
-            <th class="sortable" data-k="pending_rewards">Por canjear <span class="arrow">↕</span></th>
-            <th class="sortable" data-k="created_at">Alta <span class="arrow">↕</span></th>
-          </tr></thead>
-          <tbody id="rows"><tr><td colspan="6" class="state"><span class="spin"></span></td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    <section class="panel" id="crm-integration"></section>
+  </main>
 </div>
 
 <div class="login-overlay" id="login" style="display:none">
   <div class="login-card" id="login-card">
-    <div class="badge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <div class="avatar">A</div>
     <h2>Panel del negocio</h2>
     <p class="sub" id="login-slug"></p>
     <form id="login-form">
-      <input type="password" id="login-pass" placeholder="Clave de acceso" autocomplete="current-password" autofocus>
-      <p class="login-err" id="login-err"></p>
+      <input type="password" id="login-pass" placeholder="Clave de acceso" aria-label="Clave de acceso" autocomplete="current-password" autofocus>
+      <p class="login-err" id="login-err" role="alert"></p>
       <button type="submit" id="login-btn">Entrar</button>
     </form>
   </div>
@@ -415,29 +237,20 @@
   }
 
   // ── KPIs y gráfica ──────────────────────────────────────────────────────────
-  const icons = {
-    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-    stamp: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
-    gift:  '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
-    new:   '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
-  };
-  function svg(name, color) {
-    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
-  }
-  function kpi(name, color, n, l) {
-    return `<div class="kpi"><div class="ic" style="background:${color}22">${svg(name,color)}</div>
-      <div><div class="n">${n}</div><div class="l">${l}</div></div></div>`;
+  const kpi = (n, l) => `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+
+  function mostrarNombre(name) {
+    document.getElementById('biz').textContent = name;
+    document.getElementById('badge').textContent = name.charAt(0);
+    document.title = name + ' · Aurum';
   }
 
   function renderStats(s) {
-    const name = s.business || s.name || slug;
-    document.getElementById('biz').textContent = name;
-    document.title = 'Panel — ' + name;
     document.getElementById('kpis').innerHTML = [
-      kpi('users', '#3b82f6', s.customers, 'Clientes'),
-      kpi('stamp', '#e23b3b', s.visits,    'Sellos otorgados'),
-      kpi('gift',  '#37d67a', s.rewards,   'Premios ganados'),
-      kpi('new',   '#a78bfa', s.new_today, 'Nuevos hoy'),
+      kpi(s.customers, 'Clientes'),
+      kpi(s.visits,    'Sellos otorgados'),
+      kpi(s.rewards,   'Premios ganados'),
+      kpi(s.new_today, 'Nuevos hoy'),
     ].join('');
 
     const chart = document.getElementById('chart');
@@ -467,7 +280,7 @@
       <td data-label="Sellos">${c.stamps}</td>
       <td data-label="Premios">${c.rewards > 0 ? `<span class="tag win">${c.rewards}</span>` : '0'}</td>
       <td data-label="Por canjear">${c.pending_rewards > 0
-        ? `<button class="btn-sm btn-redeem" onclick="redeem('${c.token}')">Canjear (${c.pending_rewards})</button>`
+        ? `<button class="btn-primary" onclick="redeem('${c.token}')">Canjear (${c.pending_rewards})</button>`
         : '—'}</td>
       <td data-label="Alta">${c.created_at.slice(0,10)}</td>
     </tr>`).join('') || '<tr><td colspan="6" class="state">Sin clientes.</td></tr>';
@@ -515,8 +328,15 @@
       const title = document.createElement('h2');
       title.textContent = rows.length ? 'Conectado a AmbarCRM' : 'AmbarCRM sin conexión';
       panel.appendChild(title);
+      if (!rows.length) {
+        const texto = document.createElement('p'); texto.className = 'hint'; texto.style.margin = '-8px 0 14px';
+        texto.textContent = 'Si usas AmbarCRM, inicia sesión ahí como administrador y conéctalo para sellar y canjear desde la ficha de cada cliente.';
+        const liga = document.createElement('a'); liga.className = 'btn btn-primary'; liga.textContent = 'Conectar con AmbarCRM';
+        liga.href = 'https://crm.ambarrojostudios.cloud/api/lealtad/autorizar'; liga.target = '_blank'; liga.rel = 'noopener';
+        panel.append(texto, liga);
+      }
       if (rows.length) {
-        const button = document.createElement('button'); button.className = 'btn-sm'; button.textContent = 'Revocar acceso';
+        const button = document.createElement('button'); button.textContent = 'Revocar acceso';
         button.onclick = async () => {
           button.disabled = true;
           try { for (const row of rows) await api('/api/' + slug + '/integrations/' + row.id, {method:'DELETE'}); await loadSettings(); }
@@ -528,6 +348,7 @@
 
     const s = await api(`/api/config?b=${slug}`);
     document.getElementById('s-business').value = s.business || s.name || '';
+    mostrarNombre(s.business || s.name || slug);
     document.getElementById('s-color').value    = s.primary_color || '';
     document.getElementById('s-logo').value     = s.logo_url || '';
     document.getElementById('s-cardbg').value    = s.card_bg || '';
@@ -597,7 +418,7 @@
     const msg = document.getElementById('join-copy-msg');
     try {
       await navigator.clipboard.writeText(document.getElementById('join-link').value);
-      msg.textContent = '✓ Copiada'; msg.className = 'save-msg ok';
+      msg.textContent = 'Liga copiada'; msg.className = 'save-msg ok';
     } catch {
       msg.textContent = 'No se pudo copiar'; msg.className = 'save-msg err';
     }
@@ -616,7 +437,7 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Error al subir');
       document.getElementById('s-logo').value = data.url;
-      msg.textContent = '✓ Subido — recuerda "Guardar cambios"'; msg.className = 'save-msg ok';
+      msg.textContent = 'Logo subido. Falta guardar cambios.'; msg.className = 'save-msg ok';
     } catch (err) {
       msg.textContent = err.message; msg.className = 'save-msg err';
     }
@@ -633,7 +454,7 @@
         body: JSON.stringify({ staff_pass: value }),
       });
       if (r.error) throw new Error(r.error);
-      msg.textContent = value ? '✓ Clave guardada' : '✓ Desactivada';
+      msg.textContent = value ? 'Clave guardada' : 'Clave desactivada';
       msg.className = 'save-msg ok';
       document.getElementById('s-staffpass').value = '';
     } catch (e) {
@@ -667,7 +488,7 @@
           cycle_days:    Number(document.getElementById('s-cycle').value),
         }),
       });
-      msg.textContent = '✓ Guardado';
+      msg.textContent = 'Cambios guardados';
       msg.className = 'save-msg ok';
       setTimeout(() => { msg.textContent = ''; }, 3000);
     } catch (e) {
@@ -687,14 +508,14 @@
   function renderTiers(list) {
     tiers = list;
     const ul = document.getElementById('tier-list');
-    if (!tiers.length) { ul.innerHTML = '<li style="color:#8b90a8;font-size:.85rem">Sin recompensas configuradas.</li>'; return; }
+    if (!tiers.length) { ul.innerHTML = '<li class="hint">Todavía no hay recompensas. Agrega la primera abajo.</li>'; return; }
     ul.innerHTML = tiers.map(t => `
       <li>
-        <span class="tier-badge">${t.stamps_required} ★</span>
+        <span class="tier-badge">${t.stamps_required} sellos</span>
         <span class="tier-desc">${t.description}</span>
         <span class="tier-actions">
-          <button onclick="editTier(${t.id},'${t.stamps_required}','${t.description.replace(/'/g,"\\'")}')">Editar</button>
-          <button class="del" onclick="deleteTier(${t.id})">Eliminar</button>
+          <button class="link" onclick="editTier(${t.id},'${t.stamps_required}','${t.description.replace(/'/g,"\\'")}')">Editar</button>
+          <button class="link danger" onclick="deleteTier(${t.id})">Eliminar</button>
         </span>
       </li>`).join('');
   }
