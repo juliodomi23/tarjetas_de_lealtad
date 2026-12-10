@@ -44,7 +44,7 @@
     <h2>Nuevo negocio</h2>
     <div class="field"><label>Identificador (va en la liga, no se repite)</label><input id="n-slug" type="text" placeholder="cafe-el-sol"></div>
     <div class="field"><label>Nombre del negocio</label><input id="n-name" type="text" placeholder="Café El Sol"></div>
-    <div class="field"><label>Color principal (hex)</label><input id="n-color" type="text" value="#E23B3B" maxlength="7"></div>
+    <div class="field"><label for="n-color">Color de la tarjeta</label><input id="n-color" type="color" value="#E23B3B"></div>
     <div class="field">
       <label>Logo (sin logo, Google y Apple Wallet pueden rechazar la tarjeta)</label>
       <input id="n-logo" type="url" placeholder="https://...">
@@ -69,7 +69,7 @@
     <h2>Editar negocio</h2>
     <input type="hidden" id="e-slug">
     <div class="field"><label>Nombre del negocio</label><input id="e-name" type="text"></div>
-    <div class="field"><label>Color principal (hex)</label><input id="e-color" type="text" maxlength="7"></div>
+    <div class="field"><label for="e-color">Color de la tarjeta</label><input id="e-color" type="color"></div>
     <div class="field">
       <label>Logo (sin logo, Google y Apple Wallet pueden rechazar la tarjeta)</label>
       <input id="e-logo" type="url">

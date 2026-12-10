@@ -177,3 +177,13 @@ tr.inactivo td:not(.acciones) { opacity:.6; }
   td.acciones { justify-content:flex-start; flex-wrap:wrap; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+
+.colores-tarjeta { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0 16px; }
+.color { display:flex; gap:8px; }
+.color input[type=color] { width:48px; flex:none; height:auto; min-height:40px; padding:3px; border:1px solid var(--input); border-radius:10px; background:var(--card); cursor:pointer; }
+.color input[type=text] { flex:1; min-width:0; }
+.web-card { display:flex; flex-direction:column; gap:14px; }
+.web-sellos { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+.web-sellos i { aspect-ratio:1; border-radius:50%; border:2px dashed currentColor; opacity:.55; }
+.web-sellos i.on { background:currentColor; border-style:solid; opacity:1; }
+input[type=color] { min-height:44px; padding:4px; cursor:pointer; }

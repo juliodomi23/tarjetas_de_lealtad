@@ -87,7 +87,34 @@
       </div>
       <hr>
       <h2>Cómo se ve la tarjeta</h2>
+      <div class="colores-tarjeta">
+        <div class="field">
+          <label for="s-color">Color de la tarjeta</label>
+          <div class="color"><input type="color" data-para="s-color" aria-label="Elegir color de la tarjeta"><input id="s-color" type="text" placeholder="#E23B3B" maxlength="7"></div>
+        </div>
+        <div class="field">
+          <label for="s-cardtext">Color del texto</label>
+          <div class="color"><input type="color" data-para="s-cardtext" aria-label="Elegir color del texto"><input id="s-cardtext" type="text" placeholder="Automático" maxlength="7"></div>
+        </div>
+        <div class="field">
+          <label for="s-cardbg">Fondo en la página del cliente</label>
+          <div class="color"><input type="color" data-para="s-cardbg" aria-label="Elegir fondo en la página del cliente"><input id="s-cardbg" type="text" placeholder="Igual a la tarjeta" maxlength="7"></div>
+        </div>
+      </div>
+      <p class="hint">El color de la tarjeta y el del texto salen en Apple Wallet, Google Wallet y la página del cliente.</p>
+      <div class="row" style="margin-bottom:20px">
+        <button class="btn-save" id="s-colores-save">Guardar colores</button>
+        <span class="save-msg" id="s-colores-msg"></span>
+      </div>
     <div class="preview-row">
+      <div class="phone-mock">
+        <div class="wallet-card web-card" id="prev-web">
+          <div class="wc-biz" id="prev-web-biz">Mi Negocio</div>
+          <div class="web-sellos"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="wc-small">3 de 10 sellos</div>
+        </div>
+        <p class="phone-caption">Página del cliente</p>
+      </div>
       <div class="phone-mock">
         <div class="wallet-card ios-card" id="prev-ios">
           <div class="wc-top">
@@ -143,9 +170,6 @@
           <div class="field"><label for="s-cycle">Duración del ciclo (días)</label><input id="s-cycle" type="number" min="1" placeholder="30"></div>
         </div>
         <div>
-          <div class="field"><label for="s-color">Color principal (hex)</label><input id="s-color" type="text" placeholder="#E23B3B" maxlength="7"></div>
-          <div class="field"><label for="s-cardbg">Fondo de la tarjeta (hex, opcional)</label><input id="s-cardbg" type="text" placeholder="#1A1A2E" maxlength="7"></div>
-          <div class="field"><label for="s-cardtext">Color del texto (hex, vacío es blanco)</label><input id="s-cardtext" type="text" placeholder="#FFFFFF" maxlength="7"></div>
           <div class="field"><label for="s-cardbgimg">URL de foto de fondo (opcional)</label><input id="s-cardbgimg" type="url" placeholder="https://..."></div>
         </div>
       </div>
@@ -398,14 +422,30 @@
     document.getElementById('prev-ios-value').textContent = `${sample} / ${max} ★`;
     document.getElementById('prev-ios-aux').textContent   = tier ? `FALTAN ${left} sellos` : '';
 
+    const fondo = document.getElementById('s-cardbg').value.trim() || color;
+    const web = document.getElementById('prev-web');
+    web.style.background = fondo;
+    web.style.color = document.getElementById('s-cardtext').value.trim() || autoTextColor(fondo);
+    document.getElementById('prev-web-biz').textContent = name;
+    // El selector nativo muestra el color que realmente se usa, aunque el campo esté vacío
+    const efectivo = { 's-color': color, 's-cardtext': textCol, 's-cardbg': fondo };
+    document.querySelectorAll('input[type=color][data-para]').forEach(p => {
+      const v = efectivo[p.dataset.para];
+      p.value = /^#[0-9a-f]{6}$/i.test(v) ? v : v === '#fff' ? '#ffffff' : p.value;
+    });
+
     document.getElementById('prev-and-biz').textContent   = name;
     document.getElementById('prev-and-title').textContent = `Lealtad ${name}`;
     document.getElementById('prev-and-stamps').textContent = sample;
     document.getElementById('prev-and-tierlabel').textContent = tier ? `Faltan ${left} para: ${tier.description}` : 'Sellos';
     document.getElementById('prev-and-tierprog').textContent  = tier ? `${sample} / ${max}` : '';
   }
-  ['s-business', 's-color', 's-logo', 's-cardbgimg', 's-cardtext'].forEach(id =>
+  ['s-business', 's-color', 's-logo', 's-cardbgimg', 's-cardtext', 's-cardbg'].forEach(id =>
     document.getElementById(id).addEventListener('input', renderPreview));
+  document.querySelectorAll('input[type=color][data-para]').forEach(p => p.addEventListener('input', () => {
+    document.getElementById(p.dataset.para).value = p.value;
+    renderPreview();
+  }));
 
   // ── Liga de alta para clientes (QR + copiar) ────────────────────────────────
   function setupJoinLink() {
@@ -470,12 +510,10 @@
     if (confirm('¿Desactivar la clave del personal? Volverán a usar la clave del dueño.')) saveStaffPass('');
   };
 
-  document.getElementById('s-save').onclick = async () => {
-    const btn = document.getElementById('s-save');
-    const msg = document.getElementById('s-msg');
+  async function guardarAjustes(btn, msg) {
     btn.disabled = true; msg.textContent = '';
     try {
-      await api(`/api/${slug}/settings`, {
+      const r = await api(`/api/${slug}/settings`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -489,14 +527,19 @@
           cycle_days:    Number(document.getElementById('s-cycle').value),
         }),
       });
+      if (r.error) throw new Error(r.error);
       msg.textContent = 'Cambios guardados';
       msg.className = 'save-msg ok';
       setTimeout(() => { msg.textContent = ''; }, 3000);
     } catch (e) {
-      msg.textContent = 'Error al guardar';
+      msg.textContent = e.message || 'Error al guardar';
       msg.className = 'save-msg err';
     } finally { btn.disabled = false; }
-  };
+  }
+  for (const [boton, aviso] of [['s-save', 's-msg'], ['s-colores-save', 's-colores-msg']]) {
+    const btn = document.getElementById(boton);
+    btn.onclick = () => guardarAjustes(btn, document.getElementById(aviso));
+  }
 
   // ── Tiers ────────────────────────────────────────────────────────────────────
   let tiers = [];
