@@ -315,6 +315,8 @@
     </div>
   </div>
 
+  <div class="panel" id="crm-integration" style="margin-bottom:16px"></div>
+
   <!-- Gráfica + Clientes -->
   <div class="grid">
     <div class="panel">
@@ -506,6 +508,24 @@
 
   // ── Settings ─────────────────────────────────────────────────────────────────
   async function loadSettings() {
+    const panel = document.getElementById('crm-integration');
+    try {
+      const rows = await api('/api/' + slug + '/integrations');
+      panel.replaceChildren();
+      const title = document.createElement('h2');
+      title.textContent = rows.length ? 'Conectado a AmbarCRM' : 'AmbarCRM sin conexión';
+      panel.appendChild(title);
+      if (rows.length) {
+        const button = document.createElement('button'); button.className = 'btn-sm'; button.textContent = 'Revocar acceso';
+        button.onclick = async () => {
+          button.disabled = true;
+          try { for (const row of rows) await api('/api/' + slug + '/integrations/' + row.id, {method:'DELETE'}); await loadSettings(); }
+          catch (e) { alert(e.message); button.disabled = false; }
+        };
+        panel.appendChild(button);
+      }
+    } catch(e) { panel.textContent = 'No se pudo consultar la conexión con AmbarCRM'; console.error(e); }
+
     const s = await api(`/api/config?b=${slug}`);
     document.getElementById('s-business').value = s.business || s.name || '';
     document.getElementById('s-color').value    = s.primary_color || '';

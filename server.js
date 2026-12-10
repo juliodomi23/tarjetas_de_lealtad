@@ -102,6 +102,24 @@ function staff(req, res, next) {
   if (checkPass(req, res, pass => verifyPass(pass, req.biz.admin_pass))) next();
 }
 
+const { validKey, cards, resolveCard } = require('./integration').installIntegration(app, db, { checkPass, getBusinessBySlug, verifyPass });
+app.use((req, res, next) => {
+  const pass = (req.headers.authorization || '').replace('Bearer ', '');
+  if (!pass.startsWith('aurum_')) return next();
+  const permitted = (req.method === 'GET' && /^\/api\/[^/]+\/(stats|customers)$/.test(req.path)) ||
+    (req.method === 'POST' && ['/api/stamp', '/api/redeem', '/api/integration/revoke'].includes(req.path));
+  if (!permitted) return res.status(403).json({ error: 'Esta llave no permite esa operación' });
+  if (req.method === 'POST' && ['/api/stamp','/api/redeem'].includes(req.path)) {
+    const token = resolveCard(pass,req.body.token);
+    if (!checkPass(req,res,()=>!!token)) return;
+    req.body.token = token;
+  }
+  next();
+});
+function integrationReader(req, res, next) {
+ if (checkPass(req, res, pass => validKey(pass, req.biz.id) || verifyPass(pass, req.biz.admin_pass))) next();
+}
+
 // ── Negocios (público y super-admin) ─────────────────────────────────────────
 
 // Lista pública: solo campos que el cliente necesita para mostrar el picker
@@ -247,7 +265,7 @@ app.delete('/api/card', (req, res) => {
 // Sellar/canjear aceptan la clave del personal (si existe) o la del dueño.
 // El panel (stats, clientes, settings) sigue siendo solo del dueño.
 const stampPassOk = biz => pass =>
-  (biz.staff_pass && verifyPass(pass, biz.staff_pass)) || verifyPass(pass, biz.admin_pass);
+  validKey(pass, biz.id) || (biz.staff_pass && verifyPass(pass, biz.staff_pass)) || verifyPass(pass, biz.admin_pass);
 
 // Aviso a n8n cuando un cliente gana premio (fire-and-forget, opcional)
 const WEBHOOK_URL = process.env.WEBHOOK_URL || '';
@@ -318,8 +336,8 @@ app.post('/api/redeem', (req, res) => {
 
 // ── Staff: panel por negocio ──────────────────────────────────────────────────
 
-app.get('/api/:slug/stats',      withBusiness, staff, (req, res) => res.json(stats(db, req.biz.id)));
-app.get('/api/:slug/customers',  withBusiness, staff, (req, res) => res.json(listCustomers(db, req.biz.id)));
+app.get('/api/:slug/stats',      withBusiness, integrationReader, (req, res) => res.json(stats(db, req.biz.id)));
+app.get('/api/:slug/customers',  withBusiness, integrationReader, (req, res) => res.json(validKey((req.headers.authorization || '').replace('Bearer ', ''), req.biz.id) ? cards(req.biz.id, listCustomers(db, req.biz.id)) : listCustomers(db, req.biz.id)));
 app.get('/api/:slug/reward-tiers', withBusiness, staff, (req, res) => res.json(getRewardTiers(db, req.biz.id)));
 
 app.post('/api/:slug/reward-tiers', withBusiness, staff, (req, res) => {

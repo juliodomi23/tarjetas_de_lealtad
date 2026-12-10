@@ -87,4 +87,4 @@ setTimeout(() => {
     .then(() => process.exitCode = 0)
     .catch(e => { console.error(e.message); process.exitCode = 1; })
     .finally(() => { server.kill(); try { fs.unlinkSync(DB); } catch {} });
-}, 1000);
+}, 4000);
