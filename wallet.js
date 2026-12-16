@@ -33,8 +33,8 @@ async function fetchImageBuffer(url) {
 async function generateApplePass(customer, business, tiers) {
   if (!appleConfigured()) throw new Error('Apple Wallet no configurado');
 
-  const maxStamps = tiers.length ? Math.max(...tiers.map(t => t.stamps_required)) : 10;
-  const nextTier  = tiers.find(t => t.stamps_required > customer.stamps);
+  const maxStamps = business.slug === 'dentu' ? 12 : (tiers.length ? Math.max(...tiers.map(t => t.stamps_required)) : 10);
+  const nextTier  = business.slug === 'dentu' ? null : tiers.find(t => t.stamps_required > customer.stamps);
   const left      = nextTier ? nextTier.stamps_required - customer.stamps : 0;
 
   const pass = await PKPass.from(
@@ -53,7 +53,7 @@ async function generateApplePass(customer, business, tiers) {
       teamIdentifier:     process.env.APPLE_TEAM_ID,
       serialNumber:       customer.token,
       organizationName:   business.name,
-      description:        `Lealtad ${business.name}`,
+      description:        business.slug === 'dentu' ? 'Mi carnet Dentu' : `Lealtad ${business.name}`,
       backgroundColor:    `rgb(${hexToRgb(business.primary_color || '#8B1A1A')})`,
       foregroundColor:    business.card_text_color ? `rgb(${hexToRgb(business.card_text_color)})` : autoTextColor(business.primary_color),
       labelColor:         business.card_text_color ? `rgb(${hexToRgb(business.card_text_color)})` : autoTextColor(business.primary_color),
@@ -71,9 +71,9 @@ async function generateApplePass(customer, business, tiers) {
 
   // Nombre chico arriba (como "NAME" en el header) y los sellos grandes al centro
   // — así se ve una tarjeta de lealtad real, no una ficha con el nombre gigante.
-  pass.headerFields.push({ key: 'name', label: 'CLIENTE', value: customer.name || 'Cliente' });
+  pass.headerFields.push({ key: 'name', label: business.slug === 'dentu' ? 'PACIENTE' : 'CLIENTE', value: customer.name || 'Cliente' });
 
-  const pendingRewards = customer.pending_rewards || 0;
+  const pendingRewards = business.slug === 'dentu' ? 0 : (customer.pending_rewards || 0);
   if (pendingRewards > 0) {
     // Al ganar, los sellos se reinician a 0 para el siguiente ciclo — sin esto
     // la tarjeta no dice nada y el cliente puede olvidar que ya tiene un premio
@@ -85,13 +85,13 @@ async function generateApplePass(customer, business, tiers) {
     });
     pass.secondaryFields.push({
       key: 'stamps',
-      label: nextTier ? nextTier.description.toUpperCase() : 'SELLOS',
+      label: business.slug === 'dentu' ? 'CONSULTAS PRESENCIALES' : (nextTier ? nextTier.description.toUpperCase() : 'SELLOS'),
       value: `${customer.stamps} / ${maxStamps}`,
     });
   } else {
     pass.primaryFields.push({
       key: 'stamps',
-      label: nextTier ? nextTier.description.toUpperCase() : 'SELLOS',
+      label: business.slug === 'dentu' ? 'CONSULTAS PRESENCIALES' : (nextTier ? nextTier.description.toUpperCase() : 'SELLOS'),
       value: `${customer.stamps} / ${maxStamps} ★`,
     });
   }
@@ -99,7 +99,7 @@ async function generateApplePass(customer, business, tiers) {
     pass.auxiliaryFields.push({ key: 'left', label: 'FALTAN', value: `${left} sellos` });
   }
   pass.backFields.push(
-    { key: 'howto',   label: '¿Cómo usar?', value: 'Muestra el código QR en el mostrador. El staff lo escanea y acumulas un sello.' },
+    { key: 'howto',   label: '¿Cómo usar?', value: business.slug === 'dentu' ? 'Tus consultas presenciales se actualizan desde el gestor Dentu. Consulta precios, recomendados y pases 3x2 en Mi carnet de la app. Los beneficios se aplican en la clínica.' : 'Muestra el código QR en el mostrador. El staff lo escanea y acumulas un sello.' },
     { key: 'negocio', label: 'Negocio',     value: business.name },
   );
   pass.setBarcodes({ message: customer.token, format: 'PKBarcodeFormatQR', messageEncoding: 'iso-8859-1' });
@@ -123,7 +123,11 @@ try { jwt = require('jsonwebtoken'); } catch (_) {}
 // premio pendiente, el area grande (loyaltyPoints) avisa eso en vez del
 // numero de sellos — sin esto, al ganar y reiniciarse a 0 el cliente puede
 // olvidar que ya tiene un premio esperando.
-function loyaltyPointsFields(customer, nextTier) {
+function loyaltyPointsFields(customer, nextTier, business = {}) {
+  if (business.slug === 'dentu') return {
+    loyaltyPoints: { label: 'Consultas presenciales', balance: { string: null, int: customer.stamps } },
+    secondaryLoyaltyPoints: { label: 'Mi carnet · beneficios en la app Dentu', balance: { int: null, string: `${customer.stamps} / 12` } },
+  };
   const pendingRewards = customer.pending_rewards || 0;
   if (pendingRewards > 0) {
     return {
@@ -189,13 +193,13 @@ function googleWalletSaveUrl(customer, business, tiers) {
   const issuerId  = process.env.GOOGLE_ISSUER_ID;
   const classId   = `${issuerId}.${business.slug}`;
   const objectId  = `${issuerId}.${customer.token}`;
-  const maxStamps = tiers.length ? Math.max(...tiers.map(t => t.stamps_required)) : 10;
-  const nextTier  = tiers.find(t => t.stamps_required > customer.stamps);
+  const maxStamps = business.slug === 'dentu' ? 12 : (tiers.length ? Math.max(...tiers.map(t => t.stamps_required)) : 10);
+  const nextTier  = business.slug === 'dentu' ? null : tiers.find(t => t.stamps_required > customer.stamps);
 
   const loyaltyClass = {
     id:                classId,
     issuerName:        business.name,
-    programName:       `Lealtad ${business.name}`,
+    programName:       business.slug === 'dentu' ? 'Mi carnet Dentu' : `Lealtad ${business.name}`,
     hexBackgroundColor: business.primary_color || '#8B1A1A',
     reviewStatus:      'UNDER_REVIEW',
     classTemplateInfo: { cardTemplateOverride: CARD_TEMPLATE_OVERRIDE, cardBarcodeSectionDetails: CARD_BARCODE_SECTION },
@@ -226,7 +230,7 @@ function googleWalletSaveUrl(customer, business, tiers) {
     // cliente como texto crudo debajo del QR (feo y no le sirve de nada).
     barcode: { type: 'QR_CODE', value: customer.token },
     textModulesData: [{ id: 'cliente', header: 'CLIENTE', body: customer.name || 'Cliente' }],
-    ...loyaltyPointsFields(customer, nextTier),
+    ...loyaltyPointsFields(customer, nextTier, business),
   };
 
   const token = jwt.sign(
@@ -329,7 +333,7 @@ async function updateGoogleLoyaltyObject(customer, business, tiers) {
         accountId: null,
         barcode: { type: 'QR_CODE', value: customer.token, alternateText: null },
         textModulesData: [{ id: 'cliente', header: 'CLIENTE', body: customer.name || 'Cliente' }],
-        ...loyaltyPointsFields(customer, nextTier),
+        ...loyaltyPointsFields(customer, nextTier, business),
       }),
     });
     if (!r.ok) console.error('actualizar loyaltyObject de Google fallo:', r.status, await r.text());

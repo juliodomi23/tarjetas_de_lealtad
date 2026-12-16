@@ -70,6 +70,27 @@ async function main() {
   assert.strictEqual(r.data.admin_pass, undefined, 'config no expone claves');
   assert.strictEqual(r.data.staff_pass, undefined, 'config no expone staff_pass');
 
+  const carnet = { name: 'Paciente prueba', phone: '9611234567', stamps: 12 };
+  r = await req('PUT', '/api/integration/dentu/carnet', { body: carnet });
+  assert.strictEqual(r.status, 401);
+  r = await req('PUT', '/api/integration/dentu/carnet', { body: carnet, auth: 'dentu-test-key' });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.stamps, 12);
+  const local = require('better-sqlite3')(DB);
+  const first = local.prepare("SELECT c.* FROM customers c JOIN businesses b ON b.id=c.business_id WHERE b.slug='dentu'").get();
+  await req('PUT', '/api/integration/dentu/carnet', { body: carnet, auth: 'dentu-test-key' });
+  assert.strictEqual(local.prepare('SELECT COUNT(*) n FROM customers WHERE business_id=?').get(first.business_id).n, 1);
+  assert.strictEqual(local.prepare('SELECT wallet_updated_at FROM customers WHERE token=?').get(first.token).wallet_updated_at, first.wallet_updated_at);
+  local.prepare("UPDATE customers SET cycle_start='2000-01-01' WHERE token=?").run(first.token);
+  r = await req('GET', '/api/card?t=' + first.token);
+  assert.strictEqual(r.data.stamps, 12);
+  assert.strictEqual(local.prepare('SELECT cycle_days FROM businesses WHERE id=?').get(first.business_id).cycle_days, 0);
+  r = await req('PUT', '/api/integration/dentu/carnet', { body: { ...carnet, stamps: 3 }, auth: 'dentu-test-key' });
+  assert.strictEqual(r.data.stamps, 3, 'fija total y permite corregirlo sin cooldown');
+  assert.strictEqual(local.prepare('SELECT stamps FROM customers WHERE token=?').get(first.token).stamps, 3);
+  r = await req('PUT', '/api/integration/dentu/carnet', { body: { ...carnet, stamps: -1 }, auth: 'dentu-test-key' });
+  assert.strictEqual(r.status, 400);
+  local.close();
   console.log('OK http');
 }
 
@@ -78,13 +99,21 @@ async function main() {
 try { fs.unlinkSync(DB); } catch {}
 
 const server = cp.spawn('node', ['server.js'], {
-  env: { ...process.env, DB_FILE: DB, PORT: String(PORT), SUPER_PASS: 'sup', ADMIN_PASS: 'seed', DEFAULT_SLUG: 'seed' },
+  env: { ...process.env, DB_FILE: DB, PORT: String(PORT), SUPER_PASS: 'sup', ADMIN_PASS: 'seed', DEFAULT_SLUG: 'seed', DENTU_SERVER_KEY: 'dentu-test-key', APPLE_TEAM_ID: '', GOOGLE_SERVICE_ACCOUNT: '' },
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 
-setTimeout(() => {
-  main()
+async function waitForServer() {
+  for (let i = 0; i < 120; i++) {
+    if (server.exitCode !== null) throw new Error(`Servidor terminó: ${server.exitCode}`);
+    try { if ((await fetch(BASE + '/api/businesses')).ok) return; } catch {}
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  throw new Error('El servidor de pruebas no inició');
+}
+waitForServer().then(() => {
+  return main()
     .then(() => process.exitCode = 0)
     .catch(e => { console.error(e.message); process.exitCode = 1; })
     .finally(() => { server.kill(); try { fs.unlinkSync(DB); } catch {} });
-}, 4000);
+}).catch(e => { console.error(e); server.kill(); process.exitCode = 1; });

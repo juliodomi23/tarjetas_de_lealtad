@@ -104,6 +104,42 @@ function staff(req, res, next) {
   if (checkPass(req, res, pass => verifyPass(pass, req.biz.admin_pass))) next();
 }
 
+// El gestor fija el total: no hay escaneos, premios automáticos ni cooldown.
+app.put('/api/integration/dentu/carnet', (req, res) => {
+  const key = process.env.DENTU_SERVER_KEY;
+  if (!key) return res.status(503).json({ error: 'Dentu no configurado' });
+  if (!checkPass(req, res, pass => {
+    const digest = value => crypto.createHash('sha256').update(value).digest();
+    return crypto.timingSafeEqual(digest(pass), digest(key));
+  })) return;
+  const { name, phone, stamps } = req.body;
+  if (typeof name !== 'string' || !name.trim() || name.length > 160 ||
+      typeof phone !== 'string' || !/^(?:\+?52)?\d{10}$/.test(phone) ||
+      !Number.isSafeInteger(stamps) || stamps < 0)
+    return res.status(400).json({ error: 'Nombre, teléfono o consultas inválidos' });
+  const result = db.transaction(() => {
+    let biz = getBusinessBySlug(db, 'dentu');
+    if (!biz) biz = createBusiness(db, { slug: 'dentu', name: 'Dentu', cycle_days: 0,
+      primary_color: '#0EA5E9', admin_pass: crypto.randomBytes(32).toString('hex') });
+    if (!biz.active) return null;
+    db.prepare('UPDATE businesses SET cycle_days=0 WHERE id=?').run(biz.id);
+    const token = join(db, biz.id, phone.replace(/^\+?52(?=\d{10}$)/, ''), name.trim());
+    const previous = db.prepare('SELECT * FROM customers WHERE token=?').get(token);
+    const changed = previous.stamps !== stamps || previous.name !== name.trim();
+    if (changed) db.prepare('UPDATE customers SET name=?,stamps=?,wallet_updated_at=? WHERE token=?')
+      .run(name.trim(), stamps, new Date().toISOString(), token);
+    return { token, changed };
+  })();
+  if (!result) return res.status(403).json({ error: 'Negocio desactivado' });
+  if (result.changed) notifyWalletChanged(result.token);
+  const base = (process.env.APP_URL || 'https://lealtad.ambarrojostudios.cloud').replace(/\/$/, '');
+  res.set('Cache-Control', 'no-store').json({
+    stamps,
+    apple_url: appleConfigured() ? `${base}/api/pass/apple?t=${result.token}` : null,
+    google_url: googleConfigured() ? `${base}/api/pass/google?t=${result.token}` : null,
+  });
+});
+
 const { validKey, cards, resolveCard } = require('./integration').installIntegration(app, db, { checkPass, getBusinessBySlug, verifyPass });
 app.use((req, res, next) => {
   const pass = (req.headers.authorization || '').replace('Bearer ', '');
@@ -311,6 +347,7 @@ app.post('/api/stamp', (req, res) => {
   const biz = db.prepare('SELECT * FROM businesses WHERE id=?').get(customer.business_id);
   if (!biz.active) return res.status(403).json({ error: 'Negocio desactivado' });
   if (!checkPass(req, res, stampPassOk(biz))) return;
+  if (biz.slug === 'dentu') return res.status(403).json({ error: 'El carnet se actualiza desde el gestor' });
   try {
     const result = addStamp(db, token, biz);
     notifyEarned(biz, customer, result);
@@ -328,6 +365,7 @@ app.post('/api/redeem', (req, res) => {
   const biz = db.prepare('SELECT * FROM businesses WHERE id=?').get(customer.business_id);
   if (!biz.active) return res.status(403).json({ error: 'Negocio desactivado' });
   if (!checkPass(req, res, stampPassOk(biz))) return;
+  if (biz.slug === 'dentu') return res.status(403).json({ error: 'Los beneficios se aplican desde el gestor' });
   try {
     const result = redeemReward(db, token, biz);
     notifyWalletChanged(token);
